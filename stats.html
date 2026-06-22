@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sjuzhet — Statistics</title>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@100;200;300;400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://use.typekit.net/pvn0sqj.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./stats.css" />
+</head>
+<body class="stats-body">
+
+<header class="stats-header">
+  <a class="brand-mark" href="./index.html" title="메인 페이지로">Sjuzhet</a>
+  <nav class="stats-nav">
+    <a href="./index.html">← Sjuzhet</a>
+    <a href="./admin.html">Editor</a>
+  </nav>
+</header>
+
+<main class="stats-main">
+
+  <section class="stats-summary" id="summary"></section>
+
+  <section class="stats-charts">
+    <div class="chart-card">
+      <h3>Runtime · Story Span</h3>
+      <div class="chart" id="chart-scatter"></div>
+      <p class="chart-note">가로: 영화 러닝타임 (분) · 세로: 스토리 시간 범위 (정규화 0–1)</p>
+    </div>
+    <div class="chart-card">
+      <h3>Point Density</h3>
+      <div class="chart" id="chart-density"></div>
+      <p class="chart-note">정의된 점 수 / 영화의 전체 샷 수 비율</p>
+    </div>
+  </section>
+
+  <section class="stats-table-wrap">
+    <h3 class="stats-h">All Films</h3>
+    <table class="stats-table" id="film-table">
+      <thead>
+        <tr>
+          <th data-sort="idx">#</th>
+          <th data-sort="titleEn">Title</th>
+          <th data-sort="director">Director</th>
+          <th data-sort="year">Year</th>
+          <th data-sort="runtime">Runtime</th>
+          <th data-sort="type">Type</th>
+          <th data-sort="points">Points</th>
+          <th data-sort="periods">Periods</th>
+          <th data-sort="events">Events</th>
+          <th data-sort="span">Story Span</th>
+          <th data-sort="totalShots">Total Shots</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+</main>
+
+<script type="module" src="./js/stats.js"></script>
+</body>
+</html>

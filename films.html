@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sjuzhet — Films</title>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@100;200;300;400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://use.typekit.net/pvn0sqj.css" />
+  <link rel="stylesheet" href="./styles.css?v=v6-0010" />
+  <link rel="stylesheet" href="./films.css?v=v6-0010" />
+</head>
+<body class="films-body">
+
+<header class="films-header">
+  <a class="brand-mark" href="./index.html" title="메인 페이지로">Sjuzhet</a>
+  <nav class="films-nav">
+    <a href="./index.html" class="film-nav-link">← Carousel</a>
+    <a href="./stats.html">Stats</a>
+    <a href="./admin.html">Editor</a>
+  </nav>
+</header>
+
+<main class="films-main">
+  <div class="films-intro">
+    <h1 class="films-h1">100 Films · 400+ Markers</h1>
+    <p class="films-sub">
+      An archive measuring how each film rearranges its <em>story time</em> into <em>plot time</em>.
+      <br />Click a card to open the analysis. Use <kbd>/</kbd> to search, <kbd>←</kbd> <kbd>→</kbd> to navigate.
+    </p>
+    <div class="films-toolbar">
+      <input type="search" id="films-search" placeholder="Search title or director" autocomplete="off" />
+      <div class="films-sort">
+        <span>Sort:</span>
+        <button type="button" class="sort-btn active" data-sort="idx">#</button>
+        <button type="button" class="sort-btn" data-sort="year">Year</button>
+        <button type="button" class="sort-btn" data-sort="titleEn">Title</button>
+        <button type="button" class="sort-btn" data-sort="runtime">Runtime</button>
+        <button type="button" class="sort-btn" data-sort="points">Points</button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="films-grid" id="films-grid"></ul>
+</main>
+
+<script type="module" src="./js/films.js?v=v6-0010"></script>
+</body>
+</html>

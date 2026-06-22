@@ -1,0 +1,163 @@
+body.info-body {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px;
+  border-bottom: 0;
+}
+
+.info-nav {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+}
+.info-nav a {
+  color: var(--grey-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.info-nav a:hover { color: var(--ink); }
+
+.info-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0;                          /* auto → 0 : 좌측 정렬 */
+  padding: 56px 48px 80px;
+  box-sizing: border-box;
+}
+
+/* ─── Hero ─── */
+.info-hero {
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--grey-4);
+  margin-bottom: 56px;
+}
+.info-hero-title {
+  margin: 0;
+  font-family: "guildhall", "Gothic A1", serif;   /* 우리 제목 폰트 */
+  font-weight: 500;
+  font-size: clamp(26px, 3.2vw, 44px);            /* 축소 — 너무 크던 영문/한글 혼합 줄임 */
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  max-width: 36ch;
+}
+
+/* ─── Block (About / Meta / Image Sources) ─── */
+.info-block {
+  padding-bottom: 48px;
+  margin-bottom: 56px;
+  border-bottom: 1px solid var(--grey-4);
+  max-width: 92ch;
+}
+.info-block:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+
+.info-block-h {
+  margin: 0 0 22px;
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.info-block-h-caps {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.info-block p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--grey-1);
+  letter-spacing: -0.02em;        /* 자간 더 줄임 */
+  word-spacing: 0.08em;            /* 띄어쓰기 폭 확대 */
+}
+.info-block p:last-child { margin-bottom: 0; }
+
+.info-block a {
+  color: var(--grey-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.info-block a:hover { color: var(--ink); }
+
+.info-block.info-block-meta p {
+  font-size: 14px;
+  color: var(--grey-1);
+  line-height: 1.85;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+  word-spacing: 0.08em;
+}
+.info-block.info-block-meta p:last-child { margin-bottom: 0; }
+
+.info-en {
+  color: var(--grey-2);
+}
+
+/* ─── Image Sources list ─── */
+.info-source-list {
+  margin: 28px 0 30px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.info-source-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(244, 244, 244, 0.18);
+}
+.info-source-row:last-child { border-bottom: 0; }
+.info-source-row dt {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.info-source-row dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--grey-1);
+  line-height: 1.65;
+  letter-spacing: -0.02em;
+  word-spacing: 0.06em;
+}
+.info-muted { color: var(--grey-3); }
+
+/* ─── Footnotes ─── */
+.info-footnote {
+  margin-top: 8px !important;
+  font-size: 11px !important;
+  color: var(--grey-3) !important;
+  letter-spacing: 0.01em;
+  line-height: 1.65 !important;
+}
+
+@media (max-width: 900px) {
+  .info-main { padding: 36px 24px 64px; }
+  .info-hero-title { font-size: clamp(22px, 4.8vw, 32px); }
+  .info-nav { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .info-source-row { flex-direction: column; gap: 4px; align-items: flex-start; }
+  .info-source-row dd { padding-left: 0; }
+}

@@ -1,0 +1,86 @@
+// 보이후드 — 실시간 12년 (실제 배우 노화)
+// 22점 시범치 — 학년별 핵심 장면.
+
+export const boyhood = {
+  id: 'boyhood',
+  title: '보이후드',
+  titleEn: 'Boyhood',
+  director: '리처드 링클레이터',
+  directorEn: 'Richard Linklater',
+  year: 2014,
+  runtime: 165,
+  type: 'linear',
+  totalShots: 660,
+  poster: './images/17_boyhood/poster.jpg',
+
+  storyTime: {
+    unit: 'year',
+    min: 2002,
+    max: 2013,
+    note: '12년 실제 배우 노화. 순차 진행, 외양 변화로 시간 표시.',
+  },
+
+  events: [
+    { id: 'climax',    label: '성년 진입', color: '#E53935' },
+    { id: 'encounter', label: '관계 변화', color: '#F9A825' },
+  ],
+
+  periods: [
+    { id: 'child', label: '유년 (6-9세)',     labelEn: 'CHILDHOOD',  shape: 'triangle' },
+    { id: 'pre',   label: '초등 후반 (10-12)', labelEn: 'PRETEEN',    shape: 'square'   },
+    { id: 'teen-e',label: '중학교 (13-14)',    labelEn: 'EARLY TEEN', shape: 'pentagon' },
+    { id: 'teen-m',label: '고등 (15-17)',      labelEn: 'TEEN',       shape: 'diamond'  },
+    { id: 'adult', label: '성년 (18)',         labelEn: 'YOUNG ADULT', shape: 'hexagon' },
+  ],
+
+  points: [
+    { id: 'b1',  filmTime: 0,   storyTime: 2002, kind: 'emphasis', periodId: 'child', label: '6세, 풀밭' , image: './images/17_boyhood/b1-tmdb.jpg' },
+    { id: 'b2',  filmTime: 8,   storyTime: 2003, kind: 'emphasis', periodId: 'child', label: '엄마의 대학 등록' , image: './images/17_boyhood/b2-tmdb.jpg' },
+    { id: 'b3',  filmTime: 16,  storyTime: 2004, kind: 'emphasis', periodId: 'child', eventId: 'encounter', label: '이사와 계부' , image: './images/17_boyhood/b3-tmdb.jpg' },
+    { id: 'b4',  filmTime: 24,  storyTime: 2005, kind: 'emphasis', periodId: 'child', label: '아빠와 주말' , image: './images/17_boyhood/b4-tmdb.jpg' },
+    { id: 'b5',  filmTime: 32,  storyTime: 2006, kind: 'emphasis', periodId: 'pre',   label: '계부의 폭력' , image: './images/17_boyhood/b5-tmdb.jpg' },
+    { id: 'b6',  filmTime: 40,  storyTime: 2007, kind: 'emphasis', periodId: 'pre',   label: '도주, 새 집' , image: './images/17_boyhood/b6-tmdb.jpg' },
+    { id: 'b7',  filmTime: 48,  storyTime: 2008, kind: 'emphasis', periodId: 'pre',   label: '해리포터 출간, 분장' , image: './images/17_boyhood/b7-tmdb.jpg' },
+    { id: 'b8',  filmTime: 56,  storyTime: 2008, kind: 'emphasis', periodId: 'pre',   label: '아빠와 야구' , image: './images/17_boyhood/b8-tmdb.jpg' },
+    { id: 'b9',  filmTime: 64,  storyTime: 2009, kind: 'emphasis', periodId: 'teen-e',label: '오바마 캠페인' , image: './images/17_boyhood/b9-tmdb.jpg' },
+    { id: 'b10', filmTime: 72,  storyTime: 2009, kind: 'emphasis', periodId: 'teen-e',label: '엄마의 재혼' , image: './images/17_boyhood/b10-tmdb.jpg' },
+    { id: 'b11', filmTime: 80,  storyTime: 2010, kind: 'emphasis', periodId: 'teen-e',label: '아빠와 캠핑' , image: './images/17_boyhood/b11-tmdb.jpg' },
+    { id: 'b12', filmTime: 88,  storyTime: 2010, kind: 'emphasis', periodId: 'teen-e',label: '사진 동아리' , image: './images/17_boyhood/b12-tmdb.jpg' },
+    { id: 'b13', filmTime: 96,  storyTime: 2011, kind: 'emphasis', periodId: 'teen-m',eventId: 'encounter', label: '첫 연애' , image: './images/17_boyhood/b13-tmdb.jpg' },
+    { id: 'b14', filmTime: 105, storyTime: 2011, kind: 'emphasis', periodId: 'teen-m',label: '"모두 연기 중"' , image: './images/17_boyhood/b14-tmdb.jpg' },
+    { id: 'b15', filmTime: 114, storyTime: 2012, kind: 'emphasis', periodId: 'teen-m',label: '결별과 배신' , image: './images/17_boyhood/b15-tmdb.jpg' },
+    { id: 'b16', filmTime: 122, storyTime: 2012, kind: 'emphasis', periodId: 'teen-m',label: '아빠의 조언' , image: './images/17_boyhood/b16-tmdb.jpg' },
+    { id: 'b17', filmTime: 130, storyTime: 2012, kind: 'emphasis', periodId: 'teen-m',label: '졸업 사진' , image: './images/17_boyhood/b17-tmdb.jpg' },
+    { id: 'b18', filmTime: 138, storyTime: 2013, kind: 'emphasis', periodId: 'teen-m',label: '졸업식, 파티' , image: './images/17_boyhood/b18-tmdb.jpg' },
+    { id: 'b19', filmTime: 145, storyTime: 2013, kind: 'emphasis', periodId: 'adult', eventId: 'climax', label: '엄마의 "그게 다야"' , image: './images/17_boyhood/b19-tmdb.jpg' },
+    { id: 'b20', filmTime: 152, storyTime: 2013, kind: 'emphasis', periodId: 'adult', label: '캠퍼스 도착' , image: './images/17_boyhood/b20-tmdb.jpg' },
+    { id: 'b21', filmTime: 158, storyTime: 2013, kind: 'emphasis', periodId: 'adult', eventId: 'encounter', label: '새 친구, 하이킹' , image: './images/17_boyhood/b21-tmdb.jpg' },
+    { id: 'b22', filmTime: 163, storyTime: 2013, kind: 'emphasis', periodId: 'adult', label: '"순간이 우리를 잡는다"' , image: './images/17_boyhood/b22-tmdb.jpg' },
+  ],
+
+  connections: [
+    { from: 'b1',  to: 'b2',  kind: 'progress' },
+    { from: 'b2',  to: 'b3',  kind: 'progress' },
+    { from: 'b3',  to: 'b4',  kind: 'progress' },
+    { from: 'b4',  to: 'b5',  kind: 'progress' },
+    { from: 'b5',  to: 'b6',  kind: 'progress' },
+    { from: 'b6',  to: 'b7',  kind: 'progress' },
+    { from: 'b7',  to: 'b8',  kind: 'progress' },
+    { from: 'b8',  to: 'b9',  kind: 'progress' },
+    { from: 'b9',  to: 'b10', kind: 'progress' },
+    { from: 'b10', to: 'b11', kind: 'progress' },
+    { from: 'b11', to: 'b12', kind: 'progress' },
+    { from: 'b12', to: 'b13', kind: 'progress' },
+    { from: 'b13', to: 'b14', kind: 'progress' },
+    { from: 'b14', to: 'b15', kind: 'progress' },
+    { from: 'b15', to: 'b16', kind: 'progress' },
+    { from: 'b16', to: 'b17', kind: 'progress' },
+    { from: 'b17', to: 'b18', kind: 'progress' },
+    { from: 'b18', to: 'b19', kind: 'progress' },
+    { from: 'b19', to: 'b20', kind: 'progress' },
+    { from: 'b20', to: 'b21', kind: 'progress' },
+    { from: 'b21', to: 'b22', kind: 'progress' },
+  ],
+
+  omissions: [],
+};

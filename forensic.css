@@ -1,0 +1,1994 @@
+/* ─────────────────────────────────────────────────────
+   FORENSIC ARCHIVE — analysis view (v3)
+   레퍼런스: "Narrative / Forensic Archives" 축측 투상 인포그래픽
+   ───────────────────────────────────────────────────── */
+
+:root {
+  /* Forensic palette — pure white scale, no yellow */
+  --paper-fr: #ffffff;          /* 스테이지(그래프) 흰 카드 */
+  --paper-fr-bg: #ececec;       /* 페이지 surround 옅은 회색 */
+  --paper-fr-2: #f7f7f7;
+  --ink-fr: #1c1c18;
+  --ink-fr-soft: #555550;
+  --rule-fr: transparent;     /* 분리선 제거 */
+
+  /* Ribbon palette — Bauhaus/modernist 4-색 + 4-확장. 채도 ~65% (vivid).
+     스킴: tetrad (red / yellow / teal / sage) + analogous 확장 → rainbow 비-인접 */
+  --rb-1: #e34a3a;     /* vermilion red */
+  --rb-2: #e9b343;     /* saffron yellow */
+  --rb-3: #2c95a4;     /* peacock teal */
+  --rb-4: #5fa066;     /* kelly sage */
+  --rb-5: #d96389;     /* rose pink (red 의 analogous) */
+  --rb-6: #3260a8;     /* cobalt blue (teal 의 analogous) */
+  --rb-7: #7c5fa5;     /* royal purple (red↔blue 사이) */
+  --rb-8: #c4a539;     /* deep mustard (yellow↔green 사이) */
+}
+
+/* 분석 뷰가 열렸을 때 다이어그램 영역만 종이 톤으로 + 노란색 모티프 제거 */
+body.forensic-mode .view-diagram {
+  background: var(--paper-fr);        /* 흰색으로 환원 */
+  color: var(--ink-fr);
+  /* 메인 노란색 토큰을 검정으로 swap */
+  --accent: var(--ink-fr);
+  --accent-dim: rgba(28, 28, 24, 0.08);
+}
+/* ─── 분석 페이지 헤더 — flex row: 좌측 film 정보 (flex:1) / 우측 한 줄(actions + nav-links).
+   position: fixed 없음 — 스크롤하면 헤더 같이 사라짐. */
+body.forensic-mode .diagram-header {
+  background: var(--paper-fr);
+  border-bottom: 0;
+  display: flex !important;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 18px 40px 18px 40px;
+}
+body.forensic-mode .diagram-header .header-left {
+  flex: 1;
+  min-width: 0;
+}
+/* 우측 그룹 wrapper — 무조건 한 줄. flex nowrap + 모든 자식 동일 height/center. */
+body.forensic-mode .diagram-header .diagram-header-right {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 22px !important;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.forensic-mode .diagram-header .diagram-header-right > .header-actions,
+body.forensic-mode .diagram-header .diagram-header-right > .diagram-nav-links,
+body.forensic-mode .diagram-header .diagram-header-right > .header-extras {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  align-self: center !important;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+/* 분석 페이지 nav — 중앙 그룹 (actions ─ nav ─ extras). Sjuzhet 브랜드 라인에 정렬 */
+body.forensic-mode .diagram-header .diagram-nav-links {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  height: 22px;                      /* header-actions ghost-btn 높이와 동일 — 베이스라인 일치 */
+}
+body.forensic-mode .diagram-header .diagram-nav-links a {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;                  /* ghost-btn-text 와 동일 굵기 */
+  color: var(--ink-fr);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  letter-spacing: 0.01em;
+  transition: color 0.15s;
+}
+body.forensic-mode .diagram-header .diagram-nav-links a:hover {
+  color: var(--ink-fr);
+}
+/* boarding-pass 자체는 hidden 이지만 자리는 회수 */
+body.forensic-mode .diagram-header .boarding-pass[hidden] { display: none; }
+/* 1: PREV/NEXT 그룹 · 3: divider/share/menu 그룹 — 동일 스타일 */
+body.forensic-mode .diagram-header .header-actions,
+body.forensic-mode .diagram-header .header-extras {
+  flex: 0 0 auto;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;                      /* ghost-btn 높이와 동일 — 베이스라인 일치 */
+}
+/* 공통: 텍스트/아이콘 버튼 모두 동일 박스 height + 내부 중앙정렬 → 시각적 수직 정렬 일치 */
+body.forensic-mode .diagram-header .header-actions .ghost-btn,
+body.forensic-mode .diagram-header .header-extras .ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 9px;
+  align-self: center;                   /* baseline 제거 */
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+/* PREV/NEXT/EDIT 등 텍스트 라벨이 있는 버튼 */
+body.forensic-mode .diagram-header .header-actions .ghost-btn-text,
+body.forensic-mode .diagram-header .header-extras .ghost-btn-text {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+/* share-btn (↗) — 글리프가 폰트상 baseline 위로 솟아있어서 시각적 보정 1px 아래로 */
+body.forensic-mode .diagram-header .header-extras #share-btn {
+  font-size: 14px;
+  padding: 0 8px;
+}
+body.forensic-mode .diagram-header .header-extras #share-btn > * { line-height: 1; }
+/* menu-toggle (☰) — 햄버거 박스 자체가 좌우대칭이므로 중앙정렬만 정확하면 OK */
+body.forensic-mode .diagram-header .header-extras .menu-toggle {
+  padding: 0 8px;
+}
+body.forensic-mode .diagram-header .header-extras .menu-toggle .hamburger {
+  align-self: center;
+}
+body.forensic-mode .diagram-header .header-extras .action-divider {
+  width: 1px;
+  height: 12px;
+  background: var(--ink-fr-soft);
+  opacity: 0.4;
+  margin: 0 6px;
+  align-self: center;
+}
+
+/* ─── Header 메뉴 (햄버거 → Download → SVG/PNG) ─── */
+.menu-container {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+.menu-toggle .hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 14px;
+  height: 12px;
+  justify-content: center;
+}
+.menu-toggle .hamburger i {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+}
+.menu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 180px;
+  background: var(--paper-fr);
+  border: 1px solid var(--ink-fr);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+}
+.menu-dropdown[hidden] { display: none; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-fr);
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+.menu-item:last-child { border-bottom: 0; }
+.menu-item:hover { background: var(--paper-fr-2); }
+.menu-item .menu-caret {
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.18s ease;
+}
+.menu-item[aria-expanded="true"] .menu-caret {
+  transform: rotate(45deg);                    /* + → × 회전 */
+}
+.menu-sub {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-fr-2);
+  border-top: 0;
+}
+.menu-sub[hidden] { display: none; }
+.menu-sub-item {
+  background: transparent;
+  border: 0;
+  padding: 10px 14px 10px 28px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-fr);
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+  border-bottom: 1px solid rgba(28,28,24,0.15);
+}
+.menu-sub-item:last-child { border-bottom: 0; }
+.menu-sub-item:hover { background: var(--paper-fr); }
+body.forensic-mode .diagram-header .boarding-pass {
+  grid-area: bp;
+  justify-self: end;
+  align-self: end;
+  margin-top: 0;
+  min-width: 540px;
+}
+/* boarding-pass 상단 라벨 = archive-id (PLOT_ARCHIVE [NNN] · TYPE) */
+body.forensic-mode .diagram-header .boarding-pass .bp-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ink-fr) !important;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 좌측 열 — 간격 다듬기 */
+body.forensic-mode .diagram-header .header-left {
+  gap: 6px;
+}
+body.forensic-mode .diagram-header .back-btn {
+  margin-bottom: 4px;
+  align-self: flex-start;
+}
+body.forensic-mode .diagram-header .archive-id {
+  margin-bottom: 0;
+}
+body.forensic-mode .diagram-header .film-title-row {
+  display: flex;
+  align-items: baseline;          /* 제목 글자 baseline 에 감독 이름 맞춤 */
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 6px;
+}
+body.forensic-mode .diagram-header .film-title {
+  margin: 0;
+  font-size: clamp(36px, 5.2vw, 64px);     /* 좁은 화면에서 자연스럽게 축소, 와이드에서 64px */
+  line-height: 0.96;
+}
+body.forensic-mode .diagram-header .film-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;          /* 0.12em → 0.01em (좁게) */
+  text-transform: uppercase;
+  color: var(--ink-fr);             /* 진한 블랙 (soft → ink) */
+  white-space: nowrap;
+}
+/* 분석 view 브랜드 — 진한 회색으로 (옅었던 cascade 오버라이드) */
+body.forensic-mode .diagram-header .brand-mark.diagram-brand {
+  margin-bottom: 2px;
+  font-size: 14px;
+  color: var(--ink-fr) !important;     /* 진한 검정 톤 */
+}
+body.forensic-mode .diagram-header .brand-mark.diagram-brand .brand-rev {
+  font-size: 9px;
+  color: var(--ink-fr-soft) !important;
+}
+/* 브랜드 마크 — 다이어그램 뷰(흰 배경) 에서만 진하게,
+   인트로/랜딩(다크 배경) 에서는 기본 화이트 톤 유지 */
+body.forensic-mode .view-diagram .brand-mark { color: var(--ink-fr); }
+body.forensic-mode .view-diagram .brand-rev { color: var(--ink-fr-soft); }
+
+/* 컨트롤 라벨(MAPPING MODE / SCALE / TIME ZOOM / SHOT DENSITY) —
+   우측 모드 버튼(비활성, --grey-2)과 같은 톤이라 안 보임 → 진하게 */
+body.forensic-mode .ctrl-label {
+  color: var(--ink-fr);
+  font-weight: 700;
+}
+body.forensic-mode .diagram-controls {
+  background: var(--paper-fr);
+  border-bottom: 0;
+  color: var(--ink-fr);
+}
+body.forensic-mode .diagram-footer.forensic {
+  background: var(--paper-fr);
+  border-top: 0;
+  color: var(--ink-fr-soft);
+}
+body.forensic-mode .boarding-pass {
+  background: transparent;                 /* 회색 백드롭 제거 */
+  color: var(--ink-fr);
+  border-color: transparent;
+}
+body.forensic-mode .boarding-pass .bp-label {
+  display: none;                           /* PLOT_ARCHIVE [001] · CLOSED LOOP 텍스트 제거 */
+}
+body.forensic-mode .boarding-pass .bp-key,
+body.forensic-mode .boarding-pass .bp-val,
+body.forensic-mode .boarding-pass .bp-stub-num,
+body.forensic-mode .boarding-pass .bp-stub-label {
+  color: var(--ink-fr) !important;
+}
+body.forensic-mode .boarding-pass .bp-stub {
+  background: transparent;                 /* stub 도 백드롭 제거 */
+  color: var(--ink-fr);
+  border-left: 0;
+}
+/* 단일행: FROM TO RUN DIR YEAR PTS — 각 셀 폭 콘텐츠 기준, 간격 일정 */
+body.forensic-mode .boarding-pass .bp-grid {
+  grid-template-columns: auto auto auto auto auto auto;
+  column-gap: 24px;
+}
+body.forensic-mode .boarding-pass .bp-cell {
+  padding: 4px 0;             /* 우측 8px → 0 (셀 자체 내부 여백 제거, gap 만 유지) */
+}
+/* 자간 타이트하게 */
+body.forensic-mode .boarding-pass .bp-label {
+  letter-spacing: 0.05em;
+}
+body.forensic-mode .boarding-pass .bp-key {
+  letter-spacing: 0.05em;
+}
+body.forensic-mode .boarding-pass .bp-val {
+  letter-spacing: 0;
+}
+body.forensic-mode .boarding-pass .bp-stub-label {
+  letter-spacing: 0.08em;
+}
+body.forensic-mode .boarding-pass .bp-stub::before,
+body.forensic-mode .boarding-pass .bp-stub::after {
+  background: var(--paper-fr);
+}
+body.forensic-mode .boarding-pass .bp-barcode { display: none; }
+
+/* Open Scene Analysis 버튼 — 검정 블록, 여백 0, 점선/구분선 제거 */
+body.forensic-mode .callout-actions {
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+}
+body.forensic-mode .callout-expand {
+  background: var(--ink-fr);
+  color: var(--paper-fr);
+  border: 0;
+  border-radius: 0;
+  padding: 12px 14px;
+  margin: 0;
+  width: 100%;
+  letter-spacing: 0.12em;
+}
+body.forensic-mode .callout-expand:hover {
+  background: var(--ink-fr-soft);
+  color: var(--paper-fr);
+  border: 0;
+}
+
+/* 모든 barcode strip 제거 (분석창 footer 등) */
+body.forensic-mode .barcode { display: none; }
+
+/* SVG diagram 안에서 노란 emphasis 링도 검정으로 — 점 선택 강조 */
+body.forensic-mode svg#diagram circle[stroke="#F4D300"] {
+  stroke: var(--ink-fr) !important;
+}
+body.forensic-mode svg#diagram [stroke="#F4D300"] {
+  stroke: var(--ink-fr) !important;
+}
+body.forensic-mode svg#diagram [fill="#F4D300"] {
+  fill: var(--ink-fr) !important;
+}
+body.forensic-mode .ghost-btn {
+  color: var(--ink-fr);
+  border-color: transparent;
+}
+/* scene-detail / scene-zoom 은 다크 배경 유지 → ghost-btn 강한 흰색 강제 */
+body.forensic-mode .scene-detail .ghost-btn,
+body.forensic-mode .scene-zoom .ghost-btn,
+body.forensic-mode .scene-detail .sd-actions .ghost-btn,
+body.forensic-mode .scene-zoom .sz-actions .ghost-btn {
+  color: #ffffff !important;
+  font-weight: 700;
+  opacity: 1;
+}
+body.forensic-mode .scene-detail .ghost-btn:hover,
+body.forensic-mode .scene-zoom .ghost-btn:hover {
+  color: #ffffff !important;
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.4);
+}
+body.forensic-mode .scene-detail .sd-fig,
+body.forensic-mode .scene-zoom .sz-fig {
+  color: #e8e8e8;
+}
+body.forensic-mode .scene-detail .action-divider,
+body.forensic-mode .scene-zoom .action-divider {
+  background: rgba(255,255,255,0.45);
+}
+body.forensic-mode .archive-id,
+body.forensic-mode .film-title,
+body.forensic-mode .film-subtitle { color: var(--ink-fr); }
+body.forensic-mode .back-btn { color: var(--ink-fr); }
+
+/* ─── 본문 grid — dossier 다시 우측 세로 컬럼 ─── */
+.diagram-body.forensic {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 188px 0px;
+  grid-template-rows:
+    auto                          /* banner-top — NOTES (hidden) */
+    auto                          /* banners — 카드형 */
+    minmax(calc(100vh - 280px), auto)   /* stage = 첫 화면 거의 가득 → 스크롤 시 아래 등장 */
+    auto                          /* annot strip */
+    auto;                         /* period strip */
+  grid-template-areas:
+    "sl  banner-top .       sr"
+    "sl  banners    .       sr"
+    "sl  stage      dossier sr"
+    "sl  annot      dossier sr"
+    "sl  pstrip     dossier sr";
+  gap: 0;
+  position: relative;
+  padding: 0;
+  background: var(--paper-fr);        /* 흰색 — 전체 통일 */
+  color: var(--ink-fr);
+  /* overflow: hidden 제거 → 페이지 스크롤로 아래 sections 등장 가능 */
+  transition: grid-template-columns 0.3s ease;
+}
+/* dossier 토글 OFF — 우측 panel 자리 회수 (stage/annot/pstrip 가 우측까지 확장) */
+body.dossier-off .diagram-body.forensic {
+  grid-template-columns: 28px minmax(0, 1fr) 0px 0px;
+}
+body.dossier-off .fr-dossier { display: none; }
+
+/* ─── Dossier 사이드바 (Pulp Fiction 한정) — GPT/Gemini 스타일 ──────────────
+   좌측 아이콘 → 좌측 슬라이드 sidebar + backdrop dim + 헤더 close X */
+
+/* grid 에서 dossier 컬럼 회수 — 본문 영역이 우측까지 확장. 좌·우 28px 여백 동일 */
+body.is-dossier-icon-mode .diagram-body.forensic {
+  grid-template-columns: 28px minmax(0, 1fr) 0px 28px;
+}
+
+/* 옛 토글 아이콘 — 사용 안 함 */
+.fr-dossier-icon { display: none !important; }
+
+/* 백드롭 — 패널 열림 시 dim + 클릭 시 close */
+.fr-dossier-backdrop { display: none !important; }
+body.is-dossier-icon-mode .fr-dossier-backdrop {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  z-index: 54;
+  pointer-events: none;
+  transition: background-color 0.28s ease;
+}
+body.is-dossier-icon-mode.is-dossier-open .fr-dossier-backdrop {
+  background: rgba(0, 0, 0, 0.32);
+  pointer-events: auto;
+}
+
+/* 좌측 rail tab — 클릭해서 dossier 열기 (확실하게 보이도록) */
+.fr-dossier-rail { display: none; }
+body.is-dossier-icon-mode .fr-dossier-rail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 72px;
+  background: var(--paper-fr);
+  color: var(--ink-fr);
+  border: 1px solid rgba(28,28,24,0.2);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+  z-index: 60;
+  padding: 0;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.06);
+  transition: width 0.16s ease, background-color 0.16s ease;
+}
+body.is-dossier-icon-mode .fr-dossier-rail:hover {
+  width: 28px;
+  background: rgba(28,28,24,0.06);
+}
+body.is-dossier-icon-mode.is-dossier-open .fr-dossier-rail {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+/* dossier 패널 — 좌측 fixed sidebar, 좌측에서 슬라이드 인 */
+body.is-dossier-icon-mode .fr-dossier {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  right: auto !important;
+  width: 320px !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow-y: auto;
+  background: var(--paper-fr) !important;
+  border-right: 1px solid rgba(28,28,24,0.10) !important;
+  border-left: 0 !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+  padding: 0 20px 28px !important;
+  margin: 0 !important;
+  z-index: 56 !important;
+  transform: translateX(-100%) !important;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  pointer-events: auto;
+}
+body.is-dossier-icon-mode.is-dossier-open .fr-dossier {
+  transform: translateX(0) !important;
+}
+
+/* 패널 내부 헤더 — 제목 + close X */
+.fr-dossier-head { display: none; }
+body.is-dossier-icon-mode .fr-dossier .fr-dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;        /* title 제거 → X 만 우측에 */
+  padding: 14px 0 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(28,28,24,0.08);
+  position: sticky;
+  top: 0;
+  background: var(--paper-fr);
+  z-index: 2;
+}
+.fr-dossier-title {
+  display: none;
+}
+.fr-dossier-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-fr);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.16s ease;
+}
+.fr-dossier-close:hover { background: rgba(28,28,24,0.08); }
+
+/* 사이드바 모드 — 토글 아이콘은 열림 상태에서 숨김 (panel close X 가 대체) */
+body.is-dossier-icon-mode.is-dossier-open .fr-dossier-icon {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* 사이드바 모드 — 섹션 borders 톤 다운 (헤비한 검은 선 → 옅은 회색 선) */
+body.is-dossier-icon-mode .fr-dossier .fr-dos-section {
+  border-top: 1px solid rgba(28,28,24,0.08);
+  padding: 4px 0 0;
+}
+body.is-dossier-icon-mode .fr-dossier .fr-dos-section:first-of-type {
+  border-top: 0;
+}
+body.is-dossier-icon-mode .fr-dossier .fr-dos-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* 섹션 toggle 헤더 — sidebar 에 어울리게 patty 조정 */
+body.is-dossier-icon-mode .fr-dossier .fr-dos-toggle {
+  padding: 14px 4px 12px;
+}
+body.is-dossier-icon-mode .fr-dossier .fr-dos-toggle .fr-dos-h {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-fr);
+}
+body.is-dossier-icon-mode .fr-dossier .fr-dos-toggle:hover .fr-dos-h {
+  color: var(--ink-fr);
+}
+body.is-dossier-icon-mode .fr-dossier .fr-dos-arrow {
+  color: rgba(28,28,24,0.5);
+  font-size: 16px;
+}
+
+/* 섹션 body — 사이드바 안에서 항상 펼침 (토글 비활성) */
+body.is-dossier-icon-mode .fr-dossier .fr-dos-body {
+  position: static;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  padding: 0 4px 16px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* 사이드바 모드 — 섹션 토글 비활성 (arrow 숨김, click no-op) */
+body.is-dossier-icon-mode .fr-dossier .fr-dos-arrow { display: none; }
+body.is-dossier-icon-mode .fr-dossier .fr-dos-toggle {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* 섹션 헤더 — 아이콘 + 글자 정렬 */
+.fr-dos-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  color: var(--ink-fr);
+}
+.fr-dos-icon svg { display: block; }
+.fr-dos-toggle { display: flex; align-items: center; gap: 0; }
+
+.fr-side-l { grid-area: sl; }
+.fr-side-r { grid-area: sr; }
+/* fr-title-block / fr-side — 현재 미사용 (이전 디자인 잔존). 표시 안 함. */
+.fr-title-block,
+.fr-side { display: none; }
+
+/* fr-banners 자식 카드 강제 균등 폭 — flex shrink 안전장치 */
+.fr-banners > .fr-banner {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.fr-banner-top { grid-area: banner-top; }
+.fr-banners {
+  grid-area: banners;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px 0 8px;
+  min-width: 0;
+  background: var(--paper-fr);
+}
+.fr-banners::before,
+.fr-banners::after { content: none; }
+.diagram-body.forensic .diagram-controls { grid-area: controls; }
+.fr-stage   { grid-area: stage; }
+.fr-figure-key { display: none; }
+.fr-annot-strip { grid-area: annot; }
+.fr-period-strip { grid-area: pstrip; }
+.diagram-body.forensic .fr-dossier { grid-area: dossier; }
+
+.fr-dossier {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 10px;
+  position: relative;
+  z-index: 5;
+}
+.fr-dos-section {
+  position: relative;
+  border-top: 1px solid var(--ink-fr);
+  padding-top: 8px;
+}
+.fr-dos-section:last-child {
+  border-bottom: 1px solid var(--ink-fr);
+  padding-bottom: 8px;
+}
+.fr-dos-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;       /* space-between → flex-start : 글자가 가운데에 끼던 문제 해결 */
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  cursor: pointer;
+  text-align: left;
+}
+.fr-dos-toggle .fr-dos-arrow { margin-left: auto; }   /* arrow 만 우측 push */
+.fr-dos-toggle .fr-dos-h {
+  margin: 0;
+}
+.fr-dos-arrow {
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink-fr-soft);
+  transform: rotate(0deg);
+  transition: transform 0.22s ease;
+}
+.fr-dos-section.is-open .fr-dos-arrow {
+  transform: rotate(90deg);
+}
+.fr-dos-body {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(280px, calc(100vw - 72px));
+  max-height: min(56vh, 520px);
+  overflow: auto;
+  padding: 16px 18px 18px;
+  background: rgba(255,255,255,0.98);
+  border: 1px solid rgba(28,28,24,0.18);
+  box-shadow: 0 18px 44px rgba(18,18,18,0.14);
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+.fr-dos-section.is-open .fr-dos-body {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.fr-bt-notes .film-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink-fr);
+  letter-spacing: var(--tracking);
+}
+/* #S01 — 카드 상단 헤딩 */
+.fr-banner .fr-scene-num {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;       /* 좁게 */
+  color: var(--ink-fr);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0;
+}
+
+/* 큰 검은 사진 박스 */
+.fr-banner-photo {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--ink-fr);     /* 채워진 검정 */
+  border: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.fr-banner-photo img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.fr-banner-photo .ph {
+  /* 빈 placeholder는 텍스트 없이 검정 박스만 보이게 */
+  width: 100%; height: 100%; display: block;
+}
+
+/* 가로 라벨 — 한글 영화 씬 제목 (줄바꿈 최소화) */
+.fr-banner-cap {
+  font-size: 9.5px;         /* 11 → 9.5 (사용자 요청 축소) */
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-fr);
+  text-align: left;
+  line-height: 1.22;
+  padding: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 메타 — 2줄 (P1·0' / ROBBERY DAY) */
+.fr-banner-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-fr-soft);
+}
+.fr-banner-meta .fr-meta-1 {
+  font-size: 8.5px;         /* 10 → 8.5 */
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.fr-banner-meta .fr-meta-2 {
+  font-size: 7.5px;         /* 9 → 7.5 */
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* hover / 선택 상태 */
+.fr-banner:hover .fr-banner-photo { box-shadow: 0 0 0 2px var(--ink-fr); }
+.fr-banner.is-current .fr-banner-photo { box-shadow: 0 0 0 2px var(--ink-fr); }
+.fr-banner.is-current .fr-scene-num { color: var(--ink-fr); }
+
+/* info (cap + meta) — default 숨김, hover 시 fade + slide up */
+.fr-banner .fr-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;        /* 사진 박스와 텍스트 사이 여백 — 사진과 너무 붙지 않게 */
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    transform 0.36s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+.fr-banner:hover .fr-banner-info,
+.fr-banner.is-current .fr-banner-info {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* 옛 spine / rule 무효화 (잔존 마크업 안전) */
+.fr-banner-rule, .fr-banner-spine { display: none; }
+
+/* banner hover → 다이어그램 점으로 연결되는 라인 overlay */
+.fr-link-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  overflow: visible;
+}
+.fr-link-overlay .fr-link {
+  stroke: var(--ink-fr);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  fill: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.fr-link-overlay .fr-link.is-active { opacity: 0.85; }
+.fr-link-overlay .fr-link-dot {
+  fill: var(--ink-fr);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.fr-link-overlay .fr-link-dot.is-active { opacity: 1; }
+
+/* ─── 중앙 stage — 22:9 박스, 외곽선 + 내부에 컨트롤 + 다이어그램 ─── */
+/* aspect-ratio 제거 → JS 에서 height = width × 9/22 로 명시 설정 */
+.fr-stage {
+  position: relative;          /* wrap absolute 의 기준점 */
+  background: var(--paper-fr);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  margin-top: 18px;
+  box-sizing: border-box;
+  width: 100%;
+  /* display: flex 제거 → block + absolute children (가장 안정) */
+}
+.fr-stage > .diagram-controls {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 2;
+  padding: 8px 16px;
+  background: var(--paper-fr);
+  border-bottom: 1px solid var(--ink-fr);
+  box-sizing: border-box;
+}
+/* wrap — controls 아래부터 stage 바닥까지 절대 위치 (top 은 JS 가 controls 높이로 설정) */
+/* ⚠️ #diagram-wrap (ID 셀렉터, styles.css:1314) 가 overflow-y: hidden 으로 박혀 있어서
+   forensic 에서 ID 셀렉터로 같이 잡아 우선순위 이김 */
+.fr-stage > .diagram-wrap,
+.fr-stage > #diagram-wrap {
+  position: absolute;
+  top: 38px;                   /* JS 가 controls.offsetHeight 로 갱신 */
+  left: 0; right: 0; bottom: 28px; /* footer 자리 확보 */
+  overflow: scroll !important; /* X/Y 모두 스크롤 — styles.css 의 overflow-y: hidden 차단 */
+  overflow-x: scroll !important;
+  overflow-y: scroll !important;
+  overscroll-behavior: contain;
+  cursor: grab;
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  /* styles.css:1324 의 border: 1px solid var(--grey-3) 도 무력화 */
+  border: 0 !important;
+  background: var(--paper-fr) !important;
+}
+/* stage / diagram-body 도 min-height: 0 — flex/grid 안에서 안전 */
+.fr-stage { min-height: 0; min-width: 0; }
+.diagram-body.forensic { min-height: 0; min-width: 0; }
+.fr-stage > .diagram-wrap.is-panning { cursor: grabbing; }
+.fr-stage .diagram-wrap svg { cursor: inherit; }
+.fr-stage .diagram-wrap svg circle,
+.fr-stage .diagram-wrap svg polygon,
+.fr-stage .diagram-wrap svg path[data-point-id] {
+  cursor: pointer;
+}
+.fr-stage .diagram-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28,28,24,0.35) transparent;
+}
+/* WebKit (Chrome / Safari) — 슬림하고 우아한 pill 형태 */
+.fr-stage .diagram-wrap::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.fr-stage .diagram-wrap::-webkit-scrollbar-track {
+  background: transparent;       /* 트랙 안 보이게 */
+  margin: 4px;                   /* 끝단 살짝 들여서 호흡 */
+}
+.fr-stage .diagram-wrap::-webkit-scrollbar-thumb {
+  background: rgba(28,28,24,0.25);
+  border-radius: 999px;          /* 완전 pill */
+  border: 2px solid transparent; /* 트랙과 살짝 떨어진 느낌 */
+  background-clip: padding-box;
+  transition: background 0.18s ease;
+}
+.fr-stage .diagram-wrap:hover::-webkit-scrollbar-thumb {
+  background: rgba(28,28,24,0.45);
+  background-clip: padding-box;
+}
+.fr-stage .diagram-wrap::-webkit-scrollbar-thumb:hover {
+  background: rgba(28,28,24,0.65);
+  background-clip: padding-box;
+}
+.fr-stage .diagram-wrap::-webkit-scrollbar-thumb:active {
+  background: var(--ink-fr);
+  background-clip: padding-box;
+}
+.fr-stage .diagram-wrap::-webkit-scrollbar-corner { background: transparent; }
+/* 작은 화살표 버튼 제거 (있을 경우) */
+.fr-stage .diagram-wrap::-webkit-scrollbar-button { display: none; }
+
+/* ─── 미니맵 (Nuke 스타일 navigator) — 우상단 ─── */
+.fr-minimap {
+  position: absolute;
+  top: 50px;                            /* controls 바로 아래 */
+  right: 12px;
+  width: 200px;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--ink-fr);
+  z-index: 10;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.fr-minimap .mini-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+.fr-minimap .mini-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1.5px solid var(--ink-fr);
+  background: rgba(28, 28, 24, 0.10);
+  box-sizing: border-box;
+  cursor: grab;
+  transition: background 0.12s ease;
+  min-width: 4px;
+  min-height: 4px;
+}
+.fr-minimap .mini-viewport:hover { background: rgba(28, 28, 24, 0.16); }
+.fr-minimap .mini-viewport.is-dragging {
+  cursor: grabbing;
+  background: rgba(28, 28, 24, 0.22);
+  transition: none;
+}
+/* 미니맵 close 버튼 — 우상단 작은 × */
+.fr-minimap .mini-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-fr);
+  line-height: 1;
+  z-index: 20;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+.fr-minimap:hover .mini-close { opacity: 1; }
+.fr-minimap .mini-close:hover { background: var(--ink-fr); color: #fff; }
+/* 숨김 상태 */
+.fr-minimap.is-hidden { display: none; }
+
+/* 우상단 토글 라벨 — 항상 보임, 꺼진 상태에서도 클릭으로 재오픈 가능 */
+.minimap-toggle-label {
+  position: absolute;
+  top: 32px;                       /* 미니맵(top: 50px) 바로 위 */
+  right: 12px;
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-fr-soft);
+  user-select: none;
+  transition: color 0.15s ease;
+}
+.minimap-toggle-label:hover { color: var(--ink-fr); }
+
+/* iOS 스타일 슬라이드 스위치 — 좌(OFF) ↔ 우(ON) 슬라이드 + 트랙 색상 전환 */
+.minimap-toggle-label .mtl-switch {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--ink-fr);
+  transition: background 0.22s ease;
+  flex-shrink: 0;
+}
+.minimap-toggle-label .mtl-switch-knob {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-fr);                      /* OFF: 검정 손잡이 (트랙 outline) */
+  transition: left 0.22s cubic-bezier(0.22, 0.9, 0.28, 1),
+              background 0.22s ease;
+}
+
+/* ON 상태 — 트랙 검정 fill + 손잡이 우측 + 흰색 */
+.minimap-toggle-label[aria-pressed="true"] {
+  color: var(--ink-fr);
+}
+.minimap-toggle-label[aria-pressed="true"] .mtl-switch {
+  background: var(--ink-fr);
+}
+.minimap-toggle-label[aria-pressed="true"] .mtl-switch-knob {
+  left: 11px;                                     /* 22 - 1(border) - 8(knob) - 1(gap) */
+  background: var(--paper-fr);
+}
+
+/* 메뉴 토글 항목 — on/off state */
+.menu-item-toggle {
+  border-top: 1px solid var(--ink-fr);
+}
+.menu-item-toggle .menu-state {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-fr);
+  padding: 2px 8px;
+  border: 1px solid var(--ink-fr);
+  background: transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.menu-item-toggle[aria-pressed="true"] .menu-state {
+  background: var(--ink-fr);
+  color: var(--paper-fr);
+}
+
+/* chart content wrapper — JS 가 width/height = base × scale 로 명시 지정.
+   wrap (viewport) 안에서 이 박스가 커지면 scrollable area 가 그만큼 늘어남. */
+.fr-stage .diagram-content {
+  position: relative;
+  min-height: 0;                       /* flex/grid 부모 안에서 shrink 가능 */
+  transform-origin: top left;          /* transform 쓸 경우 좌상단 고정 */
+  /* width/height 는 JS 가 inline px 으로 직접 지정 */
+}
+
+/* SVG — JS inline width/height (px) 가 권한. 외부 styles.css 의 height: max(...) 차단 */
+body.forensic-mode .fr-stage svg#diagram,
+body.forensic-mode .fr-stage .diagram-wrap svg {
+  display: block;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: top left;
+  /* width/height — JS inline */
+}
+.fr-stage .fig-ref { display: none; }            /* 상단 FIG_01 라벨 숨김 */
+
+/* stage 박스 안 하단 — RUNNING TIME / mode / zoom 메타 (사용자 요청으로 숨김) */
+.fr-stage-footer {
+  display: none !important;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 3;                                     /* diagram-wrap 위 */
+  height: 24px;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--paper-fr);
+  border-top: 1px solid var(--ink-fr);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ink-fr-soft);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+  white-space: nowrap;                            /* 한 줄로 — 세로 깨짐 방지 */
+}
+.fr-plane { display: none; }  /* axon plane 제거 */
+/* axes — 격자 시스템 제거 */
+.fr-axes { display: none; }
+
+/* color ribbons — period별 띠 */
+.fr-ribbons { position: absolute; inset: 0; pointer-events: none; }
+.fr-ribbon {
+  position: absolute;
+  height: 28px;
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+  opacity: 0.78;
+}
+.fr-ribbon::before {
+  /* 끝단 cap — 데이터 라벨 */
+  content: attr(data-label);
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  transform: translateY(-50%);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.92);
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 건물 모형 placeholder — 3D 박스 */
+.fr-buildings { position: absolute; inset: 0; pointer-events: none; }
+.fr-building {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.fr-building .face {
+  position: absolute;
+  background: var(--paper-fr-2);
+  border: 0;
+}
+.fr-building .face.top    { background: var(--paper-fr-2); }
+.fr-building .face.front  { background: rgba(28,28,24,0.04); }
+.fr-building .face.side   { background: rgba(28,28,24,0.08); }
+
+/* 점: 평면 위 dot (stem 제거) */
+.fr-points { position: absolute; inset: 0; }
+.fr-point {
+  position: absolute;
+  width: 14px; height: 14px;
+  margin: -7px;
+  background: var(--rb-3);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s;
+  transform-style: preserve-3d;
+}
+.fr-point::after { content: none; }
+.fr-point.is-current { background: var(--rb-1); transform: scale(1.4); z-index: 4; }
+.fr-point:hover { transform: scale(1.25); box-shadow: 0 0 0 3px rgba(244,211,0,0.25); }
+.fr-point[data-kind="omitted"] { background: transparent; }
+.fr-point[data-kind="default"] { width: 9px; height: 9px; margin: -4.5px; }
+
+/* walking figures on plane (between points) */
+.fr-walkers { position: absolute; inset: 0; pointer-events: none; }
+.fr-walker {
+  position: absolute;
+  width: 14px;
+  height: 18px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'><circle cx='7' cy='3' r='2' fill='%231c1c18'/><path d='M7 5 L7 11 M4 11 L7 8 L10 11 M7 11 L5 17 M7 11 L9 17' stroke='%231c1c18' stroke-width='1.3' fill='none' stroke-linecap='round'/></svg>");
+  background-size: contain;
+  background-repeat: no-repeat;
+  margin: -9px -7px;
+  opacity: 0.7;
+}
+
+/* stage corners — 모서리 라벨 제거 */
+.fr-stage-corner { display: none; }
+
+/* ─── 하단 walking figure key strip ─── */
+.fr-figure-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-top: 0;
+  background: var(--paper-fr);
+  overflow-x: auto;
+}
+.fr-key-fig {
+  width: 36px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.fr-key-fig .icon {
+  width: 18px;
+  height: 26px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'><circle cx='7' cy='3' r='2' fill='%231c1c18'/><path d='M7 5 L7 11 M4 11 L7 8 L10 11 M7 11 L5 17 M7 11 L9 17' stroke='%231c1c18' stroke-width='1.3' fill='none' stroke-linecap='round'/></svg>");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.fr-key-fig .lab {
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-fr-soft);
+  text-transform: uppercase;
+  margin-top: 2px;
+  text-align: center;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── 하단 annotation column strip — v4 hover 확장 동작 (블랙 + 화이트) ─── */
+.fr-annot-strip {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  margin-top: 36px;
+  gap: 0;
+  border-top: 1px solid var(--ink-fr);
+  border-bottom: 1px solid var(--ink-fr);
+  background: var(--paper-fr);
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 220px;
+}
+.fr-annot-col {
+  flex: 0 0 88px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px 14px 22px 16px;
+  border-left: 1px solid var(--ink-fr);
+  min-width: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: flex-basis 0.42s cubic-bezier(0.22, 0.9, 0.28, 1),
+              background 0.25s ease;
+}
+.fr-annot-col:first-child { border-left: 0; }
+.fr-annot-col:hover {
+  flex: 0 0 320px;
+  background: #000;
+  color: #fff;
+}
+.fr-annot-col:hover .annot-num,
+.fr-annot-col:hover .annot-label,
+.fr-annot-col:hover .annot-text { color: #fff; }
+.fr-annot-col:hover .annot-time { color: rgba(255, 255, 255, 0.65); }
+
+.fr-annot-col .annot-line { display: none; }      /* annot 에는 line 미사용 */
+
+.fr-annot-col .annot-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.fr-annot-col .annot-num {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  color: var(--ink-fr);
+  font-variant-numeric: tabular-nums;
+}
+.fr-annot-col .annot-time {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-fr-soft);
+  font-variant-numeric: tabular-nums;
+  margin-top: 0;
+}
+.fr-annot-col .annot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 280px;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.32s ease 0.08s, transform 0.42s ease 0.08s;
+  pointer-events: none;
+}
+.fr-annot-col:hover .annot-body {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.fr-annot-col .annot-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink-fr);
+  word-break: keep-all;
+}
+.fr-annot-col .annot-text {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--ink-fr);
+  letter-spacing: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* ─── 우측 dossier panel — Mendi-style 수평 구분선 + 위쪽 정렬 ─── */
+.fr-dossier {
+  background: var(--paper-fr);
+  border-left: 0;
+  padding: 36px 0 22px 40px;       /* top 52→36 (stage margin-top 와 같음, 윗 모서리 정렬) */
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: var(--ink-fr);
+  align-self: start;
+  height: auto;
+}
+.fr-dossier .fr-dos-section {
+  padding: 16px 0 18px;            /* 섹션 위/아래 여백 */
+  border-bottom: 1px solid var(--ink-fr);   /* 가는 수평 구분선 (검정) */
+}
+.fr-dossier .fr-dos-section:first-child {
+  padding-top: 0;
+}
+.fr-dossier .fr-dos-section:last-child {
+  border-bottom: 0;                /* 마지막 섹션 아래 줄 제거 */
+  padding-bottom: 0;
+}
+.fr-dossier .fr-dos-section .film-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-fr);
+  font-weight: 500;
+  letter-spacing: var(--tracking);
+}
+.fr-dos-h {
+  margin: 0;
+  font-size: 15px;                  /* 9.5 → 15 (키움) */
+  font-weight: 700;                 /* 800 → 700 (한 단계 얇게) */
+  letter-spacing: 0.02em;           /* 0.16 → 0.02 (좁힘) */
+  color: #000;                      /* 진짜 블랙 */
+  text-transform: uppercase;
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+.fr-dos-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fr-dos-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;                  /* 11 → 10 */
+  font-weight: 600;
+  color: var(--ink-fr);
+  letter-spacing: var(--tracking-en, 0.025em);
+}
+.fr-dos-list .swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;        /* 작은 원형 컬러칩 */
+  flex-shrink: 0;
+  border: 0;
+}
+body.forensic-mode .mark-key {
+  font-size: 10px;                  /* 11 → 10 */
+  color: var(--ink-fr);
+  letter-spacing: var(--tracking-en, 0.025em);
+  line-height: 1.65;
+}
+body.forensic-mode .mark-key .key-line,
+body.forensic-mode .mark-key .key-dot {
+  border-color: var(--ink-fr-soft) !important;
+}
+body.forensic-mode .meta-dl {
+  color: var(--ink-fr);
+  font-size: 10px;                  /* 11 → 10 */
+  gap: 5px 12px;
+}
+body.forensic-mode .meta-dl dt {
+  color: var(--ink-fr-soft);
+  font-size: 9px;                   /* 10 → 9 */
+  letter-spacing: -0.01em;          /* 0.02em → -0.01em (사용자 요청 더 좁게) */
+}
+body.forensic-mode .meta-dl dd {
+  font-size: 10px;                  /* 11 → 10 */
+  font-weight: 600;
+}
+body.forensic-mode .last-updated {
+  color: var(--ink-fr-soft);
+  font-size: 12px;                  /* 키우기 */
+  letter-spacing: 0.12em;
+}
+body.forensic-mode .film-note {
+  color: var(--ink-fr);
+  font-size: 14px;                  /* 11 → 14 */
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* period strip — 칸칸이 분리된 셀, hover 시 검정 배경 */
+body.forensic-mode .fr-period-strip {
+  background: transparent;
+  border: 0;
+  margin-top: 56px;
+  margin-bottom: 40px;
+  padding: 0;
+  gap: 0;                            /* 셀 사이 0 — 각 셀의 border 가 구분선 역할 */
+}
+body.forensic-mode .period-cell {
+  background: var(--paper-fr);
+  border: 1px solid var(--ink-fr);   /* 각 셀에 닫힌 박스 외곽선 */
+  margin-left: -1px;                 /* 인접 셀 테두리 겹침 → 이중 두께 방지 */
+  color: var(--ink-fr);
+  padding: 18px 18px;
+  gap: 10px;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+body.forensic-mode .period-cell:first-child { margin-left: 0; }
+body.forensic-mode .period-cell .pc-num {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--ink-fr);              /* soft → ink (진하게) */
+}
+body.forensic-mode .period-cell .pc-name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-fr);              /* 명시적으로 진하게 — soft 회색 차단 */
+}
+body.forensic-mode .period-cell .pc-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-fr);              /* soft → ink (진하게) */
+}
+body.forensic-mode .period-cell .pc-drill {
+  color: var(--ink-fr-soft);
+}
+/* hover — 검정 배경 + 흰 글자 */
+body.forensic-mode .period-cell:hover {
+  background: var(--ink-fr);
+  color: var(--paper-fr);
+  z-index: 1;                        /* 다른 셀 border 위로 깔끔하게 */
+}
+body.forensic-mode .period-cell:hover .pc-num,
+body.forensic-mode .period-cell:hover .pc-name,
+body.forensic-mode .period-cell:hover .pc-count,
+body.forensic-mode .period-cell:hover .pc-drill {
+  color: var(--paper-fr);
+}
+body.forensic-mode .period-cell.active {
+  background: var(--paper-fr-2);
+  color: var(--ink-fr);
+  font-weight: 800;
+}
+/* active 셀도 hover 시 동일하게 검정 인버트 — 일관된 hover 피드백 */
+body.forensic-mode .period-cell.active:hover {
+  background: var(--ink-fr);
+  color: var(--paper-fr);
+}
+body.forensic-mode .period-cell.active:hover .pc-num,
+body.forensic-mode .period-cell.active:hover .pc-name,
+body.forensic-mode .period-cell.active:hover .pc-count,
+body.forensic-mode .period-cell.active:hover .pc-drill {
+  color: var(--paper-fr);
+}
+
+/* ─── 모드 전환 토글 버튼 ─── */
+.forensic-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: var(--ink-fr);
+  color: var(--paper-fr);
+  border: 1px solid var(--ink-fr);
+  cursor: pointer;
+}
+body.forensic-mode .forensic-toggle {
+  background: var(--paper-fr);
+  color: var(--ink-fr);
+}
+
+/* responsive */
+@media (max-width: 1180px) {
+  .diagram-body.forensic {
+    grid-template-columns: 32px 1fr 200px 6px;
+  }
+}
+@media (max-width: 960px) {
+  .diagram-body.forensic {
+    grid-template-columns: 28px 1fr 28px;
+    grid-template-areas:
+      "sl  banner-top sr"
+      "sl  banners    sr"
+      "sl  stage      sr"
+      "sl  annot      sr"
+      "sl  dossier    sr"
+      "sl  pstrip     sr";
+  }
+  .fr-banner-spine { display: none; }
+}
+
+
+@media (max-width: 1100px) {
+  .fr-dossier {
+    gap: 8px;
+    padding-left: 0;
+  }
+  .fr-dos-body {
+    right: auto;
+    left: 0;
+    width: min(320px, calc(100vw - 48px));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   풀스크린 분석 모드 v2 — Floating Map (Pulp Fiction 한정)
+
+   그래프가 풀스크린 베이스. 그 위에 floating 카드들 (제목, dossier, controls)
+   모두 클릭+드래그로 자유롭게 이동 (지도처럼).
+═══════════════════════════════════════════════════════════════ */
+
+/* ── 컨테이너 ── */
+body.is-fullscreen-graph .view-diagram {
+  height: 100vh;
+  overflow: hidden;
+  background: var(--paper-fr);
+}
+body.is-fullscreen-graph .diagram-body.forensic {
+  display: block;
+  position: relative;
+  height: 100vh;
+  padding: 0;
+  background: var(--paper-fr);
+}
+
+/* ── 헤더 — 고정 상단 배너 (220px). Sjuzhet/Films/제목/메타/액션 모두 묶음 ── */
+body.is-fullscreen-graph .diagram-header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 220px;
+  z-index: 60;
+  background: var(--paper-fr);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.20);   /* 그래프와 분리 라인 */
+  padding: 16px 32px 18px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 24px;
+}
+body.is-fullscreen-graph .diagram-header .header-left {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+body.is-fullscreen-graph .diagram-header .brand-mark {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  align-self: flex-start;
+}
+body.is-fullscreen-graph .diagram-header .back-btn {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  opacity: 0.7;
+  align-self: flex-start;
+  padding-bottom: 1px;
+  border-bottom: 1px solid currentColor;
+  margin-bottom: 4px;
+}
+body.is-fullscreen-graph .diagram-header .film-title-row {
+  display: block !important;
+  margin-top: auto;                               /* 헤더 하단 정렬 */
+}
+/* film-title — Memento 스타일: 큰 sans-serif heavy, 감독 옆에 baseline */
+body.is-fullscreen-graph .diagram-header .film-title-row {
+  display: flex !important;
+  align-items: baseline;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+body.is-fullscreen-graph .diagram-header .film-title {
+  font-family: var(--font);                       /* sans-serif heavy (Forma DJR Deck) */
+  font-weight: 900;
+  font-size: clamp(56px, 6.4vw, 104px);
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  margin: 0;
+}
+body.is-fullscreen-graph .diagram-header .film-subtitle {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* 우상단: 액션 (PREV/NEXT/LIST/EDIT/↗/≡) */
+body.is-fullscreen-graph .diagram-header .header-actions {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+body.is-fullscreen-graph .diagram-header .ghost-btn {
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 0;
+}
+
+/* ── 그래프 영역 — 헤더(220) + 배너(140) 아래 부터 ── */
+body.is-fullscreen-graph .fr-stage {
+  grid-area: unset !important;
+  position: absolute !important;
+  top: 360px !important;             /* 헤더 220 + 배너 140 */
+  bottom: 0 !important;
+  left: 0; right: 0;
+  inset: auto;
+  z-index: 1;
+  margin: 0;
+  background: var(--paper-fr);
+  overflow: hidden;
+}
+body.is-fullscreen-graph .fr-stage > .diagram-wrap,
+body.is-fullscreen-graph .fr-stage > #diagram-wrap {
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+/* 그래프 영역 좌하단 작은 hint "DRAG TO PAN" */
+body.is-fullscreen-graph .fr-stage::after {
+  content: 'DRAG TO PAN ⇆';
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 5;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.30);
+  pointer-events: none;
+}
+
+/* ═══════ Floating cards 공통 (드래그 가능한 것만) — 반투명 + blur ═══════ */
+body.is-fullscreen-graph .fr-dossier,
+body.is-fullscreen-graph .diagram-controls,
+body.is-fullscreen-graph .fr-minimap {
+  position: absolute;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08);
+  border-radius: 0;
+  user-select: none;
+  transition: box-shadow 0.2s ease;
+}
+body.is-fullscreen-graph .fr-dossier,
+body.is-fullscreen-graph .diagram-controls {
+  cursor: grab;
+}
+body.is-fullscreen-graph .fr-dossier:hover,
+body.is-fullscreen-graph .diagram-controls:hover {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.14);
+}
+body.is-fullscreen-graph .fr-dossier.is-dragging,
+body.is-fullscreen-graph .diagram-controls.is-dragging {
+  cursor: grabbing !important;
+  transition: none;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.22);
+  z-index: 55;
+}
+/* 제목 카드 — SOLID 화이트, 고정, 카드 느낌 X (header 영역 텍스트) */
+body.is-fullscreen-graph .ana-float {
+  position: absolute;
+  z-index: 40;
+  background: var(--paper-fr);            /* solid white */
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  user-select: none;
+}
+
+/* ── 큰 제목 — 헤더 영역 텍스트, 고정 (드래그 X, 카드 X) ── */
+body.is-fullscreen-graph .ana-float-title {
+  grid-area: unset !important;
+  top: 64px;
+  left: 32px;
+  padding: 0;
+  min-width: auto;
+  max-width: 480px;
+  cursor: default;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+body.is-fullscreen-graph .ana-float-num {
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+body.is-fullscreen-graph .ana-float-title-en {
+  font-family: "guildhall", "Forma DJR Deck", serif;
+  font-weight: 500;
+  font-size: clamp(40px, 4.8vw, 64px);
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  margin: 0;
+}
+body.is-fullscreen-graph .ana-float-meta {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.6);
+}
+body.is-fullscreen-graph .ana-float-meta strong { font-weight: 700; color: rgba(0, 0, 0, 0.85); }
+
+/* ── 배너 — Memento 스타일: 헤더 아래 풀 너비 큰 썸네일 row ── */
+body.is-fullscreen-graph .fr-banners {
+  grid-area: unset !important;
+  position: absolute;
+  top: 220px;                          /* 헤더 바로 아래 */
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  z-index: 55;
+  display: flex;
+  gap: 6px;
+  padding: 18px 32px;
+  height: 140px;                       /* 큰 썸네일 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--paper-fr);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.20);  /* 배너 아래 라인 */
+  border-top: 0;
+  cursor: default;
+}
+
+/* ── Dossier (floating, 헤더+배너 아래 우상단) ── */
+body.is-fullscreen-graph .fr-dossier {
+  grid-area: unset !important;
+  top: 384px;                        /* 360 (header+banners) + 24 gap */
+  right: 24px;
+  width: 220px;
+  padding: 4px 18px;
+  gap: 0;
+}
+body.is-fullscreen-graph .fr-dossier .fr-dos-section {
+  border-top: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.10);
+  padding: 12px 0;
+}
+body.is-fullscreen-graph .fr-dossier .fr-dos-section:last-child { border-bottom: 0; }
+body.is-fullscreen-graph .fr-dossier .fr-dos-toggle { cursor: pointer; }
+body.is-fullscreen-graph .fr-dossier .fr-dos-toggle .fr-dos-h {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+body.is-fullscreen-graph .fr-dossier .fr-dos-arrow {
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 16px;
+}
+/* dossier body popup — 좌측으로 펼침 */
+body.is-fullscreen-graph .fr-dos-body {
+  top: 0;
+  right: calc(100% + 12px);
+  left: auto;
+  width: 320px;
+  max-height: 70vh;
+  background: var(--paper-fr);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.10);
+  border-radius: 0;
+}
+
+/* ── 컨트롤 (floating, 좌하단 default) — 전체 파라미터 다 보이게 ── */
+body.is-fullscreen-graph .diagram-controls {
+  top: auto !important;
+  bottom: 32px;
+  left: 32px;
+  right: auto;
+  padding: 12px 18px;
+  display: flex !important;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: nowrap;                  /* 줄바꿈 X — 가로 한 줄 */
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  width: auto;
+  max-width: none;                    /* 잘리지 않게 */
+  overflow: visible;
+  white-space: nowrap;                /* 모든 텍스트 한 줄 */
+}
+body.is-fullscreen-graph .diagram-controls > * { flex: 0 0 auto; }
+body.is-fullscreen-graph .diagram-controls .ctrl-label,
+body.is-fullscreen-graph .diagram-controls .ctrl-readout {
+  white-space: nowrap;
+  display: inline-block;
+}
+body.is-fullscreen-graph .diagram-controls .controls-left,
+body.is-fullscreen-graph .diagram-controls .controls-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+body.is-fullscreen-graph .diagram-controls input[type="range"] {
+  width: 90px;
+  flex: 0 0 90px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   패널 토글 — 클릭하면 라벨만/펼쳐짐 전환 (Controls, Dossier, Minimap)
+═══════════════════════════════════════════════════════════════ */
+body.is-fullscreen-graph .panel-toggle-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 10px 4px;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.85);
+  gap: 12px;
+}
+body.is-fullscreen-graph .panel-toggle-arrow {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.40);
+  transition: transform 0.18s ease;
+}
+body.is-fullscreen-graph .is-panel-collapsed .panel-toggle-arrow { transform: rotate(0deg); }
+body.is-fullscreen-graph .is-panel-collapsed:not(.is-panel-collapsed-init) .panel-toggle-arrow { transform: rotate(-90deg); }
+/* collapsed: 헤더만 보임, 나머지 children 숨김 */
+body.is-fullscreen-graph .diagram-controls.is-panel-collapsed > *:not(.panel-toggle-header),
+body.is-fullscreen-graph .fr-dossier.is-panel-collapsed > *:not(.panel-toggle-header),
+body.is-fullscreen-graph .fr-minimap.is-panel-collapsed > *:not(.panel-toggle-header) {
+  display: none !important;
+}
+/* collapsed 상태 — 폭/높이 컴팩트 */
+body.is-fullscreen-graph .diagram-controls.is-panel-collapsed {
+  padding: 0 14px;
+  display: flex !important;
+  width: auto;
+}
+body.is-fullscreen-graph .fr-dossier.is-panel-collapsed {
+  padding: 0 14px;
+  width: 140px;
+}
+body.is-fullscreen-graph .fr-minimap.is-panel-collapsed {
+  padding: 0 14px;
+  width: 140px;
+  height: auto;
+}
+
+/* ── Minimap — 우하단 floating navigator (드래그 가능) ── */
+body.is-fullscreen-graph .fr-minimap {
+  top: auto !important;
+  bottom: 32px;
+  right: 32px;
+  width: 220px;
+  height: 130px;
+  padding: 8px;
+  display: block !important;
+  z-index: 42;
+}
+body.is-fullscreen-graph .fr-minimap .mini-preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+body.is-fullscreen-graph .fr-minimap .mini-viewport {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.30);
+  pointer-events: none;
+}
+body.is-fullscreen-graph .fr-minimap .mini-close { display: none; }
+body.is-fullscreen-graph .minimap-toggle-label { display: none !important; }
+
+/* ── 군더더기 숨김 ── */
+body.is-fullscreen-graph .fr-banner-top,
+body.is-fullscreen-graph .fr-stage-footer,
+body.is-fullscreen-graph .fr-side,
+body.is-fullscreen-graph .fr-side-l,
+body.is-fullscreen-graph .fr-side-r,
+body.is-fullscreen-graph .side-rotate,
+body.is-fullscreen-graph .fr-title-block,
+body.is-fullscreen-graph .fr-period-strip,
+body.is-fullscreen-graph .fr-annot-strip { display: none !important; }
+

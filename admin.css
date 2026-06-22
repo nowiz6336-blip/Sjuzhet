@@ -1,0 +1,275 @@
+/* Editor 페이지 — 본 styles.css를 베이스로 폼/테이블만 추가 */
+
+body.admin {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--grey-4);
+}
+.admin-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  letter-spacing: var(--tracking);
+}
+.brand-tag {
+  font-weight: 800;
+  font-size: 14px;
+}
+.brand-sub {
+  font-size: 10px;
+  color: var(--grey-3);
+  font-weight: 600;
+}
+.admin-nav {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+.updated-stamp {
+  font-size: 9px;
+  letter-spacing: var(--tracking);
+  color: var(--grey-3);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.updated-stamp.fresh { color: var(--ink); }
+.apply-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--tracking);
+  padding: 10px 18px;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.apply-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+.admin-nav a {
+  font-size: 11px;
+  color: var(--grey-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-nav a:hover { color: var(--ink); }
+
+.admin-btn {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--tracking);
+  padding: 6px 14px;
+  cursor: pointer;
+  border: none;
+}
+.admin-btn.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.admin-btn.primary:hover { opacity: 0.85; }
+.admin-btn.ghost {
+  background: transparent;
+  color: var(--grey-2);
+}
+.admin-btn.ghost:hover { color: var(--ink); }
+.admin-btn.small {
+  font-size: 10px;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--grey-2);
+}
+.admin-btn.small:hover { color: var(--ink); }
+
+/* layout */
+.admin-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 0;
+}
+.admin-list {
+  border-right: 1px solid var(--grey-4);
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+.admin-list ul {
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.admin-list li {
+  font-size: 11px;
+  padding: 7px 0;
+  cursor: pointer;
+  color: var(--grey-2);
+  border-bottom: 1px dashed transparent;
+  transition: color 0.15s;
+  letter-spacing: var(--tracking);
+}
+.admin-list li:hover { color: var(--ink); }
+.admin-list li.active {
+  color: var(--ink);
+  font-weight: 700;
+}
+.admin-list li .idx {
+  display: inline-block;
+  width: 22px;
+  color: var(--grey-3);
+  font-size: 9px;
+  font-weight: 600;
+}
+.admin-list .count {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--grey-3);
+  margin-left: 6px;
+  letter-spacing: var(--tracking);
+}
+.admin-list .hint {
+  margin-top: 22px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--grey-3);
+  letter-spacing: var(--tracking);
+}
+.admin-list .hint code {
+  font-family: 'SF Mono', Menlo, monospace;
+  color: var(--grey-2);
+  font-size: 10px;
+}
+
+/* form */
+.admin-form {
+  padding: 22px 30px 60px;
+  overflow-y: auto;
+}
+.form-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--grey-3);
+  font-size: 13px;
+  letter-spacing: var(--tracking);
+}
+
+.form-section {
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--grey-4);
+}
+.form-section:last-child { border-bottom: none; }
+
+.admin-h {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+  color: var(--grey-3);
+  margin: 0 0 14px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+.form-grid label,
+.form-section label.full {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+  color: var(--grey-3);
+}
+.form-section label.full {
+  margin-top: 12px;
+}
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: var(--tracking);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--grey-4);
+  color: var(--ink);
+  padding: 5px 0;
+  width: 100%;
+  outline: none;
+  text-transform: none;
+}
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus { border-bottom-color: var(--ink); }
+.admin-form textarea { resize: vertical; }
+
+/* tables */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.admin-table th {
+  text-align: left;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+  color: var(--grey-3);
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--grey-4);
+}
+.admin-table td {
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--grey-5);
+}
+.admin-table td input,
+.admin-table td select,
+.admin-table td textarea {
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+}
+.admin-table td input:hover,
+.admin-table td select:hover { border-bottom-color: var(--grey-4); }
+.admin-table .del {
+  background: transparent;
+  color: var(--grey-3);
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 6px;
+}
+.admin-table .del:hover { color: var(--ink); }
+.admin-table.wide td input,
+.admin-table.wide td textarea { font-size: 10.5px; }

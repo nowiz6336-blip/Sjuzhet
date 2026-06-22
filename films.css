@@ -1,0 +1,334 @@
+/* Films index 페이지 */
+
+body.films-body {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.films-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--grey-4);
+}
+.films-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.films-nav {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+}
+.films-nav a {
+  color: var(--grey-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  letter-spacing: var(--tracking-en);
+}
+.films-nav a:hover { color: var(--ink); }
+.films-nav a.film-nav-link {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.films-main {
+  flex: 1;
+  padding: 36px 32px 80px;
+  max-width: 1500px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.films-intro {
+  border-bottom: 1px solid var(--grey-4);
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+}
+.films-h1 {
+  font-family: "guildhall", "Gothic A1", serif;
+  font-weight: 500;
+  font-size: 48px;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  margin: 0 0 16px;
+}
+.films-sub {
+  font-size: 12.5px;
+  color: var(--grey-1);
+  letter-spacing: var(--tracking);
+  line-height: 1.7;
+  max-width: 56ch;
+  margin: 0 0 22px;
+}
+.films-sub em { color: var(--accent); font-style: normal; font-weight: 700; }
+.films-sub kbd {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--grey-5);
+  border: 1px solid var(--grey-4);
+  padding: 1px 6px;
+  margin: 0 2px;
+  letter-spacing: var(--tracking-en);
+  color: var(--ink);
+}
+
+.films-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.films-toolbar input {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: var(--tracking-en);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--grey-4);
+  color: var(--ink);
+  padding: 6px 4px;
+  width: 280px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.films-toolbar input:focus { border-bottom-color: var(--accent); }
+.films-toolbar input::placeholder { color: var(--grey-3); }
+
+.films-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-en);
+  color: var(--grey-3);
+  text-transform: uppercase;
+}
+.sort-btn {
+  font-family: var(--font);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-en);
+  text-transform: uppercase;
+  color: var(--grey-2);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.sort-btn:hover { color: var(--ink); border-color: var(--grey-4); }
+.sort-btn.active {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}
+
+/* ─── Grid ─── */
+.films-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 22px 18px;
+}
+.film-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--grey-4);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  box-shadow: 0 22px 42px rgba(0,0,0,0.22);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+  overflow: hidden;
+}
+.film-card:hover {
+  background: rgba(244, 244, 244, 0.04);
+  border-color: var(--accent);
+  box-shadow: 0 28px 56px rgba(0,0,0,0.34);
+  transform: translateY(-5px);
+}
+.film-card .fc-thumb {
+  aspect-ratio: 2 / 3;            /* 세로 포스터 비율 */
+  background:
+    radial-gradient(circle at top, rgba(255,255,255,0.16), transparent 36%),
+    linear-gradient(180deg, #f0f0f0 0%, #cfcfcf 100%);
+  color: var(--paper);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 18px;
+  font-weight: 800;
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  position: relative;
+  overflow: hidden;
+}
+.film-card .fc-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 60px),
+    repeating-linear-gradient(0deg,  rgba(255,255,255,0.04) 0 1px, transparent 1px 60px);
+  pointer-events: none;
+}
+/* 포스터 있는 경우 — 격자 패턴 제거 + 포스터 cover */
+.film-card .fc-thumb.has-poster::after { content: none; }
+.film-card .fc-thumb.has-poster { font-size: 0; padding: 0; }
+.film-card .fc-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  z-index: 1;
+}
+.film-card .fc-thumb.has-poster::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0.14) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0) 56%, rgba(0,0,0,0.68) 100%);
+  pointer-events: none;
+}
+/* fc-type / fc-idx 는 포스터 위로 띄워서 가독성 확보 */
+.film-card .fc-thumb.has-poster .fc-type,
+.film-card .fc-thumb.has-poster .fc-idx {
+  z-index: 4;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+}
+.film-card .fc-thumb.has-poster .fc-type {
+  background: rgba(0,0,0,0.55);
+}
+.film-card .fc-idx {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 6px 4px 8px;
+  background: rgba(0,0,0,0.55);
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(6px);
+}
+/* 포스터 판형 — 메타는 포스터 아래 한 줄 (제목) + 한 줄 (감독·연도) 만 */
+.film-card .fc-body {
+  padding: 14px 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(8,8,8,0.92);
+}
+.film-card .fc-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.film-card .fc-meta {
+  font-size: 10.5px;
+  color: var(--grey-2);
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.film-card .fc-type { display: none; }   /* 포스터 위 타입 배지 제거 — 포스터 강조 */
+
+/* hover overlay — 포스터 위로 어두운 그라데이션 + 메타 정보 (Run / Points / Span / Type) */
+.film-card .fc-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px 14px 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.02) 20%, rgba(0,0,0,0.84) 100%);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+  gap: 8px;
+}
+.film-card:hover .fc-overlay { opacity: 1; }
+.film-card .fc-overlay-type {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f5f5f5;
+}
+.film-card .fc-overlay-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 9.5px;
+  color: rgba(255,255,255,0.82);
+  letter-spacing: 0.04em;
+}
+.film-card .fc-overlay-stats b {
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-right: 3px;
+}
+
+@media (max-width: 900px) {
+  .films-main {
+    padding: 26px 20px 64px;
+  }
+
+  .films-h1 {
+    font-size: 34px;
+  }
+
+  .films-grid {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 16px 14px;
+  }
+
+  .film-card .fc-title {
+    font-size: 13px;
+  }
+}
+
+.films-empty {
+  grid-column: 1 / -1;
+  padding: 40px;
+  text-align: center;
+  color: var(--grey-3);
+  font-size: 12px;
+  letter-spacing: var(--tracking-en);
+  border: 1px dashed var(--grey-4);
+}

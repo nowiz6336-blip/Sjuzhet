@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sjuzhet — 스토리 시간과 플롯 시간</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@100;200;300;400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://use.typekit.net/pvn0sqj.css" />
+  <link rel="stylesheet" href="./styles.css?v=v6-0081" />
+  <link rel="stylesheet" href="./forensic.css?v=v6-0081" />
+  <script>
+    // 새로고침 시 scroll 복원 끄기 — Sjuzhet collapse 중에 사용자가 하단에 있으면 글자 겹침 방지
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+  </script>
+</head>
+<body class="forensic-mode">
+
+<!-- ─── 프렐류드: 펄프픽션 오프닝 오마주 — fabula / sjuzhet 사전 정의 ─────── -->
+<section id="view-prelude" class="view-prelude" aria-hidden="true">
+  <div class="prelude-card">
+    <p class="prelude-entry">
+      <span class="p-word">fabula</span>
+      <span class="p-pron">/ˈfæbjələ/</span>
+      <span class="p-pos"><i>n.</i></span>
+      <span class="p-num"><b>1.</b></span> The raw chronological sequence of events in a story, as they would occur in real time.
+    </p>
+    <p class="prelude-entry">
+      <span class="p-word">sjuzhet</span>
+      <span class="p-pron">/sjuˈʒɛt/</span>
+      <span class="p-pos"><i>n.</i></span>
+      <span class="p-num"><b>2.</b></span> The order in which those events are arranged and presented in the narrative.
+    </p>
+    <p class="prelude-cite">
+      Russian Formalism<br>
+      c. 1920
+    </p>
+  </div>
+</section>
+
+<!-- ─── 인트로: 메인 진입 화면 ──────────────────────────── -->
+<section id="view-intro" class="view view-intro">
+  <!-- 위쪽 nav — 다른 페이지로 바로 점프. inline onclick 으로 어떤 JS handler 도 못 막게 -->
+  <header class="intro-nav">
+    <a class="brand-mark small" href="./index.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Sjuzhet</a>
+    <nav class="intro-nav-links">
+      <a href="./films.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">All Films</a>
+      <a href="./stats.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Stats</a>
+      <a href="./info.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Info</a>
+      <a href="./admin.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Editor</a>
+    </nav>
+  </header>
+
+  <div class="intro-stage" id="intro-stage">
+    <h1 class="intro-title intro-title-single">
+      <span class="line line-1">Sjuzhet</span>
+    </h1>
+    <!-- v6 — 영화 제목 한 줄로 쭉 이어짐 (점으로 구분). 클릭 = 분석 진입, hover = 컬러 변경 -->
+    <div class="intro-titles" id="intro-titles" aria-label="Film titles"></div>
+
+    <!-- 100 films — 스크롤 끝에서 보임. hover 시 → 화살표 등장. 클릭 = 캐러셀 진입 -->
+    <button type="button" class="intro-archive-big" id="intro-archive-big" aria-label="Enter archive">
+      <span class="archive-text">100 films</span>
+      <span class="archive-arrow" aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <!-- 배경 SVG — 스크롤하면서 점이 추가되고 점끼리 progression/jump/flashback 라인으로 이어짐 -->
+  <svg class="intro-bg-motif" id="intro-bg-motif" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+</section>
+
+<!-- ─── 랜딩 뷰: 원형 영화 갤러리 ─────────────────────────── -->
+<section id="view-landing" class="view view-landing" hidden>
+  <header class="landing-header">
+    <a class="brand-mark" href="./index.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Sjuzhet</a>
+    <nav class="landing-nav">
+      <a href="./films.html" class="nav-films" onclick="event.stopPropagation();window.location.href=this.href;return false;">All Films</a>
+      <a href="./stats.html" class="nav-stats" onclick="event.stopPropagation();window.location.href=this.href;return false;">Stats</a>
+      <a href="./info.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Info</a>
+      <a href="./admin.html" class="nav-editor" onclick="event.stopPropagation();window.location.href=this.href;return false;">Editor</a>
+      <button type="button" class="nav-search-btn" id="nav-search-btn" aria-label="Search">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="9.2" y1="9.2" x2="12.5" y2="12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>Search</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="landing-stage">
+    <div class="landing-center">
+      <div class="preview-title" id="preview-title">Select a film</div>
+      <div class="preview-meta" id="preview-meta">An interactive archive measuring the rearrangement of story time into plot time.</div>
+      <div class="preview-type" id="preview-type"></div>
+    </div>
+    <div class="landing-ring" id="landing-ring"></div>
+
+    <div class="landing-search">
+      <input type="search" id="film-search" placeholder="Search by title or director" autocomplete="off" spellcheck="false" />
+      <span class="search-status" id="search-status"></span>
+    </div>
+  </div>
+
+
+</section>
+
+<div class="film-enter-overlay" id="film-enter-overlay" hidden aria-hidden="true">
+  <div class="film-enter-title" id="film-enter-title">—</div>
+</div>
+
+<!-- ─── 다이어그램 뷰 ──────────────────────────────────── -->
+<section id="view-diagram" class="view view-diagram" hidden>
+  <header class="diagram-header">
+    <div class="header-left">
+      <a class="brand-mark diagram-brand" href="./index.html" title="메인 페이지로">Sjuzhet</a>
+      <button class="back-btn" id="back-btn">← Films</button>
+      <div class="film-title-row">
+        <h2 class="film-title" id="film-title">—</h2>
+        <div class="film-subtitle" id="film-subtitle"></div>
+      </div>
+    </div>
+
+    <!-- JS 참조 안전을 위해 hidden 으로 마크업 유지 (archive-id/bp-* 등 setter 가 호출됨) -->
+    <div class="boarding-pass" id="boarding-pass" hidden>
+      <div class="bp-label" id="archive-id"></div>
+      <div class="bp-grid">
+        <div class="bp-cell"><span class="bp-key">FROM</span><span class="bp-val" id="bp-from">—</span></div>
+        <div class="bp-cell"><span class="bp-key">TO</span><span class="bp-val" id="bp-to">—</span></div>
+        <div class="bp-cell"><span class="bp-key">RUN</span><span class="bp-val" id="bp-run">—</span></div>
+        <div class="bp-cell"><span class="bp-key">DIR</span><span class="bp-val" id="bp-dir">—</span></div>
+        <div class="bp-cell"><span class="bp-key">YEAR</span><span class="bp-val" id="bp-year">—</span></div>
+        <div class="bp-cell"><span class="bp-key">PTS</span><span class="bp-val" id="bp-pts">—</span></div>
+      </div>
+      <div class="bp-stub">
+        <div class="bp-stub-num" id="bp-stub-num">00</div>
+      </div>
+    </div>
+
+    <!-- 우측 그룹 묶음 — 한 줄 정렬 보장 -->
+    <div class="diagram-header-right">
+
+    <!-- 1: PREV / NEXT — 좌측 첫 그룹 -->
+    <div class="header-actions">
+      <button type="button" class="ghost-btn ghost-btn-text" id="prev-film-btn" title="Previous film (←)">← PREV</button>
+      <button type="button" class="ghost-btn ghost-btn-text" id="next-film-btn" title="Next film (→)">NEXT →</button>
+    </div>
+
+    <!-- 2: 페이지 nav — 중앙 그룹 -->
+    <nav class="diagram-nav-links">
+      <a href="./films.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">All Films</a>
+      <a href="./stats.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Stats</a>
+      <a href="./info.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Info</a>
+      <a id="diagram-editor-link" href="./admin.html" onclick="event.stopPropagation();window.location.href=this.href;return false;">Editor</a>
+    </nav>
+
+    <!-- 3: divider + share + hamburger — 우측 마지막 그룹 -->
+    <div class="header-extras">
+      <span class="action-divider"></span>
+      <button type="button" class="ghost-btn" id="share-btn" title="Copy share link">↗</button>
+
+      <!-- Hamburger 메뉴 — 다운로드 등 utility 토글 -->
+      <div class="menu-container">
+        <button type="button" class="ghost-btn menu-toggle" id="menu-toggle" title="Menu" aria-expanded="false">
+          <span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <div class="menu-dropdown" id="menu-dropdown" hidden>
+          <button type="button" class="menu-item" id="menu-download" aria-expanded="false">
+            <span>Download</span>
+            <span class="menu-caret" aria-hidden="true">＋</span>
+          </button>
+          <div class="menu-sub" id="menu-download-sub" hidden>
+            <button type="button" class="menu-sub-item" id="export-svg-btn" title="Download SVG">SVG</button>
+            <button type="button" class="menu-sub-item" id="export-png-btn" title="Download PNG">PNG</button>
+          </div>
+          <button type="button" class="menu-item menu-item-toggle" id="menu-minimap" aria-pressed="true">
+            <span>Minimap</span>
+            <span class="menu-state" data-on="ON" data-off="OFF">ON</span>
+          </button>
+          <button type="button" class="menu-item menu-item-toggle" id="menu-dossier" aria-pressed="true">
+            <span>Dossier</span>
+            <span class="menu-state" data-on="ON" data-off="OFF">ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 숨김 유지 — JS 참조 안전 (grid overlay 토글 등) -->
+      <button type="button" class="ghost-btn" id="grid-btn" hidden>GRID</button>
+    </div><!-- /.header-extras -->
+
+    </div><!-- /.diagram-header-right -->
+  </header>
+
+  <!-- ─── FORENSIC ARCHIVE 본문 (v3) ─────────────────── -->
+  <div class="diagram-body forensic">
+
+    <!-- 위쪽: 영화 + 부제 (정중앙 작은 serif) -->
+    <div class="fr-title-block">
+      <div class="fr-supertitle">Narrative</div>
+      <div class="fr-subtitle">Forensic Archives</div>
+    </div>
+
+    <!-- 좌우 vertical text spine (사이드 라벨) -->
+    <div class="fr-side fr-side-l" id="fr-side-l">FORENSIC ARCHIVE · CINEMA</div>
+    <div class="fr-side fr-side-r" id="fr-side-r">SJUZHET · NARRATIVE LAYER</div>
+
+    <!-- 배너 위 — TECHNICAL NOTES 만 (LAST UPDATED 영역 제거) -->
+    <div class="fr-banner-top" id="fr-banner-top" hidden></div>
+
+    <!-- 상단 hanging banners row: 각 점이 vertical banner로 매달림 -->
+    <div class="fr-banners" id="fr-banners" aria-label="Scene banners hanging from rule lines"></div>
+
+    <!-- banners → diagram 점 연결 overlay SVG (hover 시 라인 표시) -->
+    <svg class="fr-link-overlay" id="fr-link-overlay" aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+
+    <!-- 중앙 stage — 컨트롤 + 산점도 한 박스 안 -->
+    <div class="fr-stage" id="fr-stage">
+      <div class="diagram-controls">
+        <div class="controls-left">
+          <span class="ctrl-label">Mapping Mode</span>
+          <div class="mode-buttons">
+            <button id="mode-linear">Linear</button>
+            <button id="mode-log" class="active">Log</button>
+            <button id="mode-max">Max</button>
+          </div>
+        </div>
+
+        <div class="controls-right">
+          <span class="ctrl-label">Scale</span>
+          <input type="range" id="compression-slider" min="0" max="200" value="100" />
+          <span class="ctrl-readout" id="compression-value">1.00</span>
+          <span class="ctrl-divider"></span>
+          <span class="ctrl-label">Time Zoom</span>
+          <input type="range" id="timezoom-slider" min="100" max="500" value="100" />
+          <span class="ctrl-readout" id="timezoom-readout">1.0×</span>
+          <span class="ctrl-divider"></span>
+          <span class="ctrl-label">Shot Density</span>
+          <input type="range" id="density-slider" min="0" max="100" value="0" />
+          <span class="ctrl-readout" id="density-readout">— / —</span>
+        </div>
+      </div>
+
+      <div id="diagram-wrap" class="diagram-wrap">
+        <!-- chart content wrapper — JS 가 width/height = base × scale 로 명시 -->
+        <div class="diagram-content" id="diagram-content">
+          <!-- fig-ref (상단) — 사용자 요청으로 숨김. fig-ref-bottom 은 stage 밖으로 이동 -->
+          <div class="fig-ref" id="fig-ref" hidden></div>
+          <svg id="diagram" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <!-- 미니맵 토글 라벨 — 우상단 항상 보임 (꺼진 상태에서도 클릭으로 켤 수 있음) -->
+      <button type="button" class="minimap-toggle-label" id="minimap-toggle-label" aria-pressed="true" title="Toggle minimap">
+        <span class="mtl-text">MINIMAP</span>
+        <span class="mtl-switch" aria-hidden="true"><span class="mtl-switch-knob"></span></span>
+      </button>
+
+      <!-- Minimap (Nuke 스타일) — 우상단, 클릭/드래그 네비게이션 -->
+      <div class="fr-minimap" id="fr-minimap" aria-label="Navigator">
+        <button type="button" class="mini-close" id="mini-close" aria-label="Hide minimap" title="Hide">×</button>
+        <svg class="mini-preview" id="mini-preview" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+        <div class="mini-viewport" id="mini-viewport"></div>
+      </div>
+
+      <!-- stage 박스 안 하단 footer 라벨 (RUNNING TIME ...) — 박스 안쪽 바닥 -->
+      <div class="fr-stage-footer" id="fig-ref-bottom">RUNNING TIME (0:00 – 0:00) · LOG SCALE</div>
+    </div>
+
+    <!-- 하단 dense annotation column strip -->
+    <div class="fr-annot-strip" id="fr-annot-strip" aria-label="Dense vertical annotation columns"></div>
+
+    <!-- 우측 dossier panel — Mendi reference style (수평 구분선) -->
+    <aside class="fr-dossier">
+      <div class="fr-dos-section" data-dossier-section>
+        <button type="button" class="fr-dos-toggle" aria-expanded="false">
+          <span class="fr-dos-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/></svg></span>
+          <span class="fr-dos-h">Periods</span>
+          <span class="fr-dos-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="fr-dos-body">
+          <ul class="fr-dos-list" id="legend-periods"></ul>
+        </div>
+      </div>
+      <div class="fr-dos-section" data-dossier-section>
+        <button type="button" class="fr-dos-toggle" aria-expanded="false">
+          <span class="fr-dos-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg></span>
+          <span class="fr-dos-h">Events</span>
+          <span class="fr-dos-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="fr-dos-body">
+          <ul class="fr-dos-list" id="legend-events"></ul>
+        </div>
+      </div>
+      <div class="fr-dos-section" data-dossier-section>
+        <button type="button" class="fr-dos-toggle" aria-expanded="false">
+          <span class="fr-dos-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></span>
+          <span class="fr-dos-h">Marks</span>
+          <span class="fr-dos-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="fr-dos-body">
+          <div class="mark-key">
+            <span class="key-line solid"></span> Progression<br />
+            <span class="key-line curve"></span> Jump<br />
+            <span class="key-line dashed"></span> Flashback
+          </div>
+          <div class="mark-key" style="margin-top:8px">
+            <span class="key-dot solid"></span> Emphasis<br />
+            <span class="key-dot small"></span> Default<br />
+            <span class="key-dot hollow"></span> Omitted
+          </div>
+        </div>
+      </div>
+      <div class="fr-dos-section" data-dossier-section>
+        <button type="button" class="fr-dos-toggle" aria-expanded="false">
+          <span class="fr-dos-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span>
+          <span class="fr-dos-h">Structural Metadata</span>
+          <span class="fr-dos-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="fr-dos-body">
+          <dl class="meta-dl" id="structural-meta"></dl>
+        </div>
+      </div>
+      <div class="fr-dos-section" data-dossier-section>
+        <button type="button" class="fr-dos-toggle" aria-expanded="false">
+          <span class="fr-dos-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="13" y2="15"/></svg></span>
+          <span class="fr-dos-h">Notes</span>
+          <span class="fr-dos-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="fr-dos-body">
+          <p class="film-note" id="film-note"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 시기(period) sequence strip — 영화의 시기 흐름 -->
+    <div class="period-strip fr-period-strip" id="period-strip"></div>
+
+    <div class="side-rotate" id="side-rotate" hidden></div>
+  </div>
+
+  <!-- JS 참조 안전을 위해 hidden 으로 마크업 유지 (cursor-readout/active-node setter 호출됨) -->
+  <footer class="diagram-footer forensic" hidden>
+    <div class="footer-left">
+      <span class="barcode"></span>
+      <span>RESEARCH_STAMP · FORENSIC_ARCHIVE · 2026</span>
+    </div>
+    <span class="cursor-readout" id="cursor-readout"></span>
+    <span class="active-node" id="active-node"></span>
+  </footer>
+
+  <!-- 점 hover 미니 툴팁 -->
+  <div class="point-tooltip" id="point-tooltip" hidden></div>
+
+  <!-- ─── Scene Detail 풀스크린 분석 평면 ─── -->
+  <section id="scene-detail" class="scene-detail" hidden aria-hidden="true">
+    <header class="sd-header">
+      <div class="sd-fig">FIG_02 · SCENE ANALYSIS · <span id="sd-ref">000</span></div>
+      <h2 class="sd-title" id="sd-title">—</h2>
+      <div class="sd-actions">
+        <button type="button" class="ghost-btn" id="sd-prev" title="Prev point (←)">←</button>
+        <button type="button" class="ghost-btn" id="sd-next" title="Next point (→)">→</button>
+        <span class="action-divider"></span>
+        <button type="button" class="ghost-btn" id="sd-close" title="Close (Esc)">CLOSE ✕</button>
+      </div>
+    </header>
+
+    <!-- 시간 ribbon strip: PERIOD / EVENT / KIND 컬러 띠 -->
+    <div class="sd-ribbon" id="sd-ribbon"></div>
+
+    <div class="sd-mini-timeline" id="sd-mini-timeline" aria-label="Mini timeline">
+      <div class="sd-mini-track"></div>
+      <div class="sd-mini-current"></div>
+    </div>
+
+    <main class="sd-main">
+
+      <!-- LEFT: period / event / coordinates (Boarding Pass 제거) -->
+      <aside class="sd-col sd-left">
+        <div class="sd-section">
+          <h3 class="sd-h">Period</h3>
+          <div class="sd-block" id="sd-period">—</div>
+        </div>
+        <div class="sd-section">
+          <h3 class="sd-h">Event</h3>
+          <div class="sd-block" id="sd-event">—</div>
+        </div>
+        <div class="sd-section">
+          <h3 class="sd-h">Coordinates</h3>
+          <dl class="meta-dl" id="sd-coords"></dl>
+        </div>
+      </aside>
+
+      <!-- CENTER: large image + label + description -->
+      <section class="sd-col sd-center">
+        <div class="sd-image" id="sd-image">
+          <span class="img-placeholder">SCENE IMAGE PENDING</span>
+        </div>
+        <div class="sd-label-row">
+          <div class="sd-id" id="sd-id">P00</div>
+          <div class="sd-label" id="sd-label">—</div>
+        </div>
+        <blockquote class="sd-quote" id="sd-quote" hidden></blockquote>
+        <p class="sd-description" id="sd-description"></p>
+      </section>
+
+      <!-- RIGHT: linked points (adjacent + sibling) -->
+      <aside class="sd-col sd-right">
+        <div class="sd-section">
+          <h3 class="sd-h">Adjacent in Plot</h3>
+          <div class="sd-list" id="sd-adjacent"></div>
+        </div>
+        <div class="sd-section">
+          <h3 class="sd-h">Same Period</h3>
+          <div class="sd-list" id="sd-siblings"></div>
+        </div>
+        <div class="sd-section">
+          <h3 class="sd-h">Same Event</h3>
+          <div class="sd-list" id="sd-event-kin"></div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- 하단 figure sequence — 같은 영화의 모든 점들 작은 figure -->
+    <div class="sd-figures" id="sd-figures" aria-label="All points in this film"></div>
+
+    <footer class="sd-footer">
+      <span class="barcode"></span>
+      <span class="sd-stamp">SCENE_REF · ANALYSIS_LAYER</span>
+      <span id="sd-coord-readout">—</span>
+    </footer>
+  </section>
+
+  <!-- ─── FIG_04 Deep Zoom: scene-detail에서 한 단계 더, flat large frame ─── -->
+  <section id="scene-zoom" class="scene-zoom" hidden aria-hidden="true">
+    <header class="sz-header">
+      <div class="sz-fig">FIG_04 · DEEP FRAME · <span id="sz-ref">000</span></div>
+      <div class="sz-title-wrap">
+        <h2 class="sz-title" id="sz-title">—</h2>
+        <div class="sz-sub" id="sz-sub">—</div>
+      </div>
+      <div class="sz-actions">
+        <button type="button" class="ghost-btn" id="sz-prev" title="Prev point (←)">←</button>
+        <button type="button" class="ghost-btn" id="sz-next" title="Next point (→)">→</button>
+        <span class="action-divider"></span>
+        <button type="button" class="ghost-btn" id="sz-back" title="Back to FIG_02 (Esc)">← FIG_02</button>
+      </div>
+    </header>
+
+    <main class="sz-main">
+      <!-- 좌측 vertical caption -->
+      <div class="sz-vertical-id" id="sz-vertical-id">P00 · DEEP FRAME</div>
+
+      <!-- 거대 이미지 박스 + crosshair guide -->
+      <figure class="sz-frame" id="sz-frame">
+        <div class="sz-image-wrap" id="sz-image-wrap">
+          <span class="img-placeholder">SCENE IMAGE PENDING</span>
+        </div>
+        <div class="sz-crosshair" aria-hidden="true">
+          <span class="ch tl"></span><span class="ch tr"></span>
+          <span class="ch bl"></span><span class="ch br"></span>
+        </div>
+        <figcaption class="sz-caption">
+          <span class="sz-cap-id" id="sz-cap-id">P00</span>
+          <span class="sz-cap-label" id="sz-cap-label">—</span>
+        </figcaption>
+      </figure>
+
+      <!-- 우측 dossier 패널 -->
+      <aside class="sz-dossier">
+        <div class="sz-section">
+          <div class="sz-kv-h">RECORD</div>
+          <dl class="sz-kv" id="sz-kv-record"></dl>
+        </div>
+        <div class="sz-section sz-quote-wrap">
+          <div class="sz-kv-h">QUOTE</div>
+          <blockquote class="sz-quote" id="sz-quote" hidden>—</blockquote>
+          <p class="sz-quote-empty" id="sz-quote-empty">— no marked quote —</p>
+        </div>
+        <div class="sz-section">
+          <div class="sz-kv-h">DESCRIPTION</div>
+          <p class="sz-description" id="sz-description">—</p>
+        </div>
+        <div class="sz-section">
+          <div class="sz-kv-h">COORDINATES</div>
+          <dl class="sz-kv" id="sz-kv-coords"></dl>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="sz-footer">
+      <span class="barcode"></span>
+      <span class="sz-stamp">DEEP_FRAME · ANALYSIS_LAYER</span>
+      <span id="sz-coord-readout">—</span>
+    </footer>
+  </section>
+
+  <!-- ─── Sequence Modal: 시기 전체 sequence drill-down ─── -->
+  <section id="sequence-modal" class="sequence-modal" hidden aria-hidden="true">
+    <header class="sm-header">
+      <div class="sm-fig">FIG_03 · PERIOD SEQUENCE</div>
+      <h2 class="sm-title" id="sm-title">—</h2>
+      <button type="button" class="ghost-btn" id="sm-close">CLOSE ✕</button>
+    </header>
+    <div class="sm-meta" id="sm-meta"></div>
+    <div class="sm-grid" id="sm-grid"></div>
+  </section>
+</section>
+
+<script type="module" src="./js/main.js?v=v6-0081"></script>
+</body>
+</html>

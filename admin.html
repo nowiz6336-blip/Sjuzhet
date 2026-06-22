@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sjuzhet — Editor</title>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+  <link rel="stylesheet" href="https://use.typekit.net/pvn0sqj.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./admin.css?v=v6-0080" />
+</head>
+<body class="admin">
+
+<header class="admin-header">
+  <a class="brand-mark" href="./index.html" title="메인 페이지로">Sjuzhet</a>
+  <nav class="admin-nav">
+    <a id="back-to-analysis" href="./index.html">← Back to Sjuzhet</a>
+    <span class="updated-stamp" id="updated-stamp"></span>
+    <button id="reset-btn" type="button" class="admin-btn ghost">Reset to source</button>
+    <button id="export-btn" type="button" class="admin-btn ghost">Export .js</button>
+    <button id="apply-btn" type="button" class="admin-btn primary">Apply to Analysis</button>
+  </nav>
+</header>
+
+<main class="admin-main">
+
+  <aside class="admin-list">
+    <h3 class="admin-h">Films <span id="film-count" class="count">0</span></h3>
+    <ul id="film-list"></ul>
+    <p class="hint">
+      편집한 내용은 브라우저(localStorage)에만 저장됨.
+      <br/>최종 반영은 <em>Export</em> → 다운로드된 .js를 <code>data/</code>에 덮어쓰기.
+    </p>
+  </aside>
+
+  <section class="admin-form" id="form-root">
+
+    <div class="form-empty" id="form-empty">왼쪽에서 영화를 선택</div>
+
+    <div class="form-body" id="form-body" hidden>
+
+      <!-- 메타 -->
+      <section class="form-section">
+        <h3 class="admin-h">Meta</h3>
+        <div class="form-grid">
+          <label>ID (kebab)<input data-bind="id" /></label>
+          <label>Type<input data-bind="type" /></label>
+          <label>Title (한글)<input data-bind="title" /></label>
+          <label>Title EN<input data-bind="titleEn" /></label>
+          <label>Director<input data-bind="director" /></label>
+          <label>Director EN<input data-bind="directorEn" /></label>
+          <label>Year<input data-bind="year" type="number" /></label>
+          <label>Runtime (min)<input data-bind="runtime" type="number" /></label>
+          <label>Total Shots<input data-bind="totalShots" type="number" /></label>
+        </div>
+      </section>
+
+      <!-- Story Time -->
+      <section class="form-section">
+        <h3 class="admin-h">Story Time</h3>
+        <div class="form-grid">
+          <label>Unit
+            <select data-bind="storyTime.unit">
+              <option>year</option>
+              <option>month</option>
+              <option>week</option>
+              <option>day</option>
+              <option>hour</option>
+              <option>minute</option>
+              <option>episode</option>
+            </select>
+          </label>
+          <label>Min<input data-bind="storyTime.min" type="number" step="any" /></label>
+          <label>Max<input data-bind="storyTime.max" type="number" step="any" /></label>
+        </div>
+        <label class="full">Note<textarea data-bind="storyTime.note" rows="2"></textarea></label>
+      </section>
+
+      <!-- Events -->
+      <section class="form-section">
+        <div class="section-head">
+          <h3 class="admin-h">Events</h3>
+          <button type="button" class="admin-btn small" data-add="events">+ Add Event</button>
+        </div>
+        <table class="admin-table" id="tbl-events">
+          <thead><tr><th>id</th><th>label</th><th>color</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Periods -->
+      <section class="form-section">
+        <div class="section-head">
+          <h3 class="admin-h">Periods</h3>
+          <button type="button" class="admin-btn small" data-add="periods">+ Add Period</button>
+        </div>
+        <table class="admin-table" id="tbl-periods">
+          <thead><tr><th>id</th><th>label</th><th>labelEn</th><th>shape</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Points -->
+      <section class="form-section">
+        <div class="section-head">
+          <h3 class="admin-h">Points</h3>
+          <button type="button" class="admin-btn small" data-add="points">+ Add Point</button>
+        </div>
+        <table class="admin-table wide" id="tbl-points">
+          <thead><tr>
+            <th>id</th><th>filmTime</th><th>storyTime</th><th>kind</th>
+            <th>periodId</th><th>eventId</th><th>label</th><th>description</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Connections -->
+      <section class="form-section">
+        <div class="section-head">
+          <h3 class="admin-h">Connections</h3>
+          <button type="button" class="admin-btn small" data-add="connections">+ Add Connection</button>
+        </div>
+        <table class="admin-table" id="tbl-connections">
+          <thead><tr><th>from</th><th>to</th><th>kind</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+    </div>
+  </section>
+</main>
+
+<script type="module" src="./js/admin.js?v=v6-0079"></script>
+</body>
+</html>
